@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "generated_by": "python3 scripts/verify_claims.py --write",
+  "last_verified": "2026-12-09",
+  "seed": 20261207,
+  "eval_checks": {
+    "passed": 296,
+    "total": 296,
+    "display": "296/296",
+    "per_flagship": {
+      "ResolveGraph": "56/56",
+      "OnboardBridge": "50/50",
+      "AegisJIT": "60/60",
+      "GuardFlow": "50/50",
+      "VendorAuditAI": "30/30",
+      "GatewayPulse": "50/50"
+    }
+  },
+  "leak_rate": "0.00%",
+  "baseline": {
+    "csat_sla": "99% CSAT / 100% SLA",
+    "zero_edit": "47% zero-edit rate",
+    "eval_lab": "1,170-run eval lab",
+    "certifications": "10 active certifications"
+  },
+  "calibration": {
+    "runs": "1,170",
+    "bss": "0.708"
+  },
+  "lens_order": {
+    "support-rca": [
+      "ResolveGraph",
+      "GatewayPulse"
+    ],
+    "solutions": [
+      "OnboardBridge",
+      "ResolveGraph"
+    ],
+    "grc": [
+      "AegisJIT",
+      "VendorAuditAI"
+    ],
+    "people-ai": [
+      "GuardFlow",
+      "AegisJIT"
+    ],
+    "gateway": [
+      "GatewayPulse",
+      "ResolveGraph"
+    ]
+  },
+  "parity_surfaces": {
+    "index_html_data_claims": 51,
+    "readme_metric_rows": 8,
+    "profile_readme_flagship_rows": 6,
+    "certifications": 10
+  }
+}

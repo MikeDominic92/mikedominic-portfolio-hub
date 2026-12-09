@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install
+        run: |
+          npm ci --no-audit --no-fund
+          uv lock --check
+          uv sync --locked
+          npx playwright install --with-deps chromium
+
+      - name: Typecheck and build (0 sourcemaps, JS under 3072 bytes)
+        run: |
+          npm run typecheck
+          npm run build
+
+      - name: Claim parity and clean-room scan
+        run: |
+          git clone --depth 1 https://github.com/MikeDominic92/MikeDominic92.git ../MikeDominic92 || true
+          python3 scripts/verify_claims.py
+          python3 scripts/check_confidentiality.py
+
+      - name: Pytest (offline)
+        run: uv run pytest -q -rs --disable-socket
+
+      - name: Playwright (zero-JS, lenses, 360/390/1440 Light and Dark, axe, fuzz, persistence)
+        run: npx playwright test --reporter=line
+
+      - name: Gitleaks (full history)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload QA artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-artifacts
+          path: |
+            qa-artifacts/
+            playwright-report/
+          retention-days: 14

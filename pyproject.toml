@@ -1,0 +1,20 @@
+[project]
+name = "mikedominic-portfolio-hub"
+version = "1.0.0"
+description = "Parity and hygiene checks for the Michael Hoang Portfolio Hub."
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-socket>=0.7",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--disable-socket"

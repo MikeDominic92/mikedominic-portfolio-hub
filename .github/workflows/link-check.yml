@@ -1,0 +1,66 @@
+name: Link check
+
+on:
+  schedule:
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Probe the portfolio and all six flagship demos while logged out
+        id: probe
+        run: |
+          set -u
+          urls=(
+            "https://mikedominic-portfolio.netlify.app/"
+            "https://resolvegraph-flagship-26.netlify.app/"
+            "https://onboardbridge-flagship-26.netlify.app/"
+            "https://aegisjit-flagship-26.netlify.app/"
+            "https://guardflow-ops-preview.netlify.app/"
+            "https://gatewaypulse-eval-observatory.netlify.app/"
+            "https://vendor-audit-ai.netlify.app/"
+          )
+          failures=""
+          for url in "${urls[@]}"; do
+            headers=$(mktemp)
+            result=$(curl -sS -o /dev/null -D "$headers" --max-time 30 -w '%{http_code} %{redirect_url}' "$url" || echo "000 curl-error")
+            code=${result%% *}
+            redirect=${result#* }
+            [ "$redirect" = "$result" ] && redirect=""
+            noindex=$(grep -i '^x-robots-tag:.*noindex' "$headers" || true)
+            echo "$url -> HTTP $code redirect='${redirect}' noindex='${noindex}'"
+            if [ "$code" != "200" ] || [ -n "$redirect" ] || [ -n "$noindex" ]; then
+              failures="${failures}| ${url} | ${code} | ${redirect:-none} | ${noindex:-none} |"$'\n'
+            fi
+          done
+          {
+            echo "failures<<EOF_FAILURES"
+            printf '%s' "$failures"
+            echo "EOF_FAILURES"
+          } >> "$GITHUB_OUTPUT"
+          [ -z "$failures" ]
+
+      - name: Open or update an issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          FAILURES: ${{ steps.probe.outputs.failures }}
+        run: |
+          title="Link check failed: live demo not returning a clean HTTP 200"
+          body=$(printf '%s\n\n| URL | HTTP | Redirect | X-Robots-Tag |\n|---|---|---|---|\n%s\n\nRun: %s/%s/actions/runs/%s\n' \
+            "A scheduled logged-out probe found at least one URL that is not a clean HTTP 200." \
+            "$FAILURES" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")
+          existing=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi

@@ -1,0 +1,206 @@
+{
+  "schema": 1,
+  "last_verified": "2026-12-09",
+  "identity": {
+    "name": "Michael Hoang",
+    "location": "Philadelphia, PA (Remote US)",
+    "role": "Support Engineering, Solutions Engineering, and AI Security Operations",
+    "github": "https://github.com/MikeDominic92",
+    "email": "MDCheung92@gmail.com",
+    "mailto": "mailto:MDCheung92@gmail.com",
+    "portfolio": "https://mikedominic-portfolio.netlify.app"
+  },
+  "baseline": {
+    "csat_sla": {
+      "value": "99% CSAT / 100% SLA",
+      "context": "10+ years, 35 to 50 complex weekly tickets",
+      "context_short": "10+ years, 35 to 50 weekly tickets"
+    },
+    "zero_edit": {
+      "value": "47% zero-edit rate",
+      "context": "122 live B2B tickets, 5x monthly volume growth, 3 reopened",
+      "context_short": "122 live tickets, 3 reopened"
+    },
+    "eval_lab": {
+      "value": "1,170-run eval lab",
+      "context": "Brier Skill Score 0.708, 0 unhandled errors",
+      "context_short": "Brier Skill Score 0.708"
+    },
+    "certifications": {
+      "value": "10 active certifications",
+      "context": "Cloud, IAM, and Security"
+    }
+  },
+  "verification": {
+    "eval_checks": "296/296",
+    "eval_checks_passed": 296,
+    "eval_checks_total": 296,
+    "leak_rate": "0.00%",
+    "seed": "20261207",
+    "calibration_runs": "1,170",
+    "bss": "0.708",
+    "observatory": "A+",
+    "csp_connect": "connect-src 'self'"
+  },
+  "lenses": {
+    "support-rca": { "label": "Support & SQL", "order": ["resolvegraph", "gatewaypulse"] },
+    "solutions": { "label": "Solutions", "order": ["onboardbridge", "resolvegraph"] },
+    "grc": { "label": "IAM & GRC", "order": ["aegisjit", "vendorauditai"] },
+    "people-ai": { "label": "People AI", "order": ["guardflow", "aegisjit"] },
+    "gateway": { "label": "LLM Gateway", "order": ["gatewaypulse", "resolvegraph"] }
+  },
+  "lens_aliases": {
+    "se": "solutions",
+    "circana-ai-skills-desk": "support-rca",
+    "afresh-supply-chain-sql": "support-rca",
+    "ethena-compliance-saas": "solutions",
+    "helpscout-solutions-mcp": "solutions",
+    "doppler-secrets-onboarding": "solutions",
+    "lms-hris-onboarding": "solutions",
+    "tines-grc-automation": "grc",
+    "exegy-drata-compliance": "grc",
+    "torq-cloud-security": "grc",
+    "vendor-risk-grc": "grc",
+    "deepgram-people-ai-ops": "people-ai",
+    "openrouter-multi-provider": "gateway"
+  },
+  "groups": {
+    "a": "Support and Solutions Engineering",
+    "b": "IAM, Privacy, and Vendor Risk",
+    "c": "LLM Gateway and Calibration"
+  },
+  "flagships": {
+    "resolvegraph": {
+      "index": "01",
+      "name": "ResolveGraph",
+      "repo": "triage-sql-knowledge-plane",
+      "group": "a",
+      "focus": ["support-rca"],
+      "domain": "Support Engineering, SQL Root Cause Analysis, and AI Skills Governance",
+      "summary": "Runs read-only SQLite WASM lineage queries, enforces grounded knowledge citations, lints agent SKILL.md policies, and requires human approval before outbound drafts.",
+      "chips": ["SQLite WASM", "FastAPI", "PostgreSQL 16"],
+      "eval": "56/56",
+      "eval_passed": 56,
+      "eval_label": "golden evals",
+      "proof": "0.00 leak · BSS 0.9619",
+      "live": "https://resolvegraph-flagship-26.netlify.app/",
+      "code": "https://github.com/MikeDominic92/triage-sql-knowledge-plane",
+      "test": "https://github.com/MikeDominic92/triage-sql-knowledge-plane#30-second-browser-test",
+      "architecture": "https://github.com/MikeDominic92/triage-sql-knowledge-plane/blob/main/docs/ARCHITECTURE.md",
+      "decisions": "https://github.com/MikeDominic92/triage-sql-knowledge-plane/blob/main/docs/DECISIONS.md"
+    },
+    "onboardbridge": {
+      "index": "02",
+      "name": "OnboardBridge",
+      "repo": "onboard-bridge-workbench",
+      "group": "a",
+      "focus": ["solutions"],
+      "domain": "Solutions Engineering and Enterprise Integration Diagnostics",
+      "summary": "Inspects SAML 2.0 assertions and X.509 certificates, verifies multi-provider WebCrypto HMAC webhooks, classifies SCIM 2.0 RFC 7644 conflicts, and previews HRIS CSV diffs.",
+      "chips": ["SAML 2.0 / X.509", "SCIM 2.0", "WebCrypto HMAC"],
+      "eval": "50/50",
+      "eval_passed": 50,
+      "eval_label": "golden evals",
+      "proof": "0.00% PII leak · 100% fault accuracy",
+      "live": "https://onboardbridge-flagship-26.netlify.app/",
+      "code": "https://github.com/MikeDominic92/onboard-bridge-workbench",
+      "test": "https://github.com/MikeDominic92/onboard-bridge-workbench#30-second-browser-test",
+      "architecture": "https://github.com/MikeDominic92/onboard-bridge-workbench/blob/main/docs/ARCHITECTURE.md",
+      "decisions": "https://github.com/MikeDominic92/onboard-bridge-workbench/blob/main/docs/DECISIONS.md"
+    },
+    "aegisjit": {
+      "index": "03",
+      "name": "AegisJIT",
+      "repo": "agentic-iam-grc-control-plane",
+      "group": "b",
+      "focus": ["grc"],
+      "domain": "IAM Governance, Policy-as-Code, and Continuous Assurance",
+      "summary": "Evaluates 8-step AWS IAM JSON policies, maps Okta toxic-pair separation of duties, scopes wildcard grants to 1-hour JIT sessions, and signs OSCAL evidence bundles in-browser.",
+      "chips": ["AWS IAM / Okta", "OSCAL 1.2.1", "Ed25519 ZIP"],
+      "eval": "60/60",
+      "eval_passed": 60,
+      "eval_label": "golden evals",
+      "proof": "0.00% wildcard leak · SHA-256 chain",
+      "live": "https://aegisjit-flagship-26.netlify.app/",
+      "code": "https://github.com/MikeDominic92/agentic-iam-grc-control-plane",
+      "test": "https://github.com/MikeDominic92/agentic-iam-grc-control-plane#30-second-browser-test",
+      "architecture": "https://github.com/MikeDominic92/agentic-iam-grc-control-plane/blob/main/docs/ARCHITECTURE.md",
+      "decisions": "https://github.com/MikeDominic92/agentic-iam-grc-control-plane/blob/main/docs/DECISIONS.md"
+    },
+    "guardflow": {
+      "index": "04",
+      "name": "GuardFlow",
+      "repo": "people-ops-mcp-orchestrator",
+      "group": "b",
+      "focus": ["people-ai"],
+      "domain": "People AI Operations, Privacy Firewalls, and Human-Gated MCP",
+      "summary": "Tokenizes SSN, Luhn PAN, IBAN, and compensation fields in a Web Worker before AI prompts, enforces interactive RBAC tool grids, and seals decisions in a tamper-evident hash chain.",
+      "chips": ["PII Firewall", "RBAC MCP", "SHA-256 Chain"],
+      "eval": "50/50",
+      "eval_passed": 50,
+      "eval_label": "security evals",
+      "proof": "1.00 PII recall · 0.00 unauth writes",
+      "live": "https://guardflow-ops-preview.netlify.app/",
+      "code": "https://github.com/MikeDominic92/people-ops-mcp-orchestrator",
+      "test": "https://github.com/MikeDominic92/people-ops-mcp-orchestrator#30-second-browser-test",
+      "architecture": "https://github.com/MikeDominic92/people-ops-mcp-orchestrator/blob/main/docs/ARCHITECTURE.md",
+      "decisions": "https://github.com/MikeDominic92/people-ops-mcp-orchestrator/blob/main/docs/DECISIONS.md"
+    },
+    "vendorauditai": {
+      "index": "05",
+      "name": "VendorAuditAI",
+      "repo": "vendor-audit-evidence-pipeline",
+      "group": "b",
+      "focus": ["grc"],
+      "domain": "Third-Party Vendor Risk and Evidence-Grounded GRC Automation",
+      "summary": "Verifies 40 public-domain NIST SP 800-53 and CSF 2.0 controls against verbatim vendor packet quotes, blocks prompt-injection claims, scores risk deterministically, and exports flat Tines stories.",
+      "chips": ["NIST 800-53", "Quote Gate", "Tines JSON"],
+      "eval": "30/30",
+      "eval_passed": 30,
+      "eval_label": "synthetic packets",
+      "proof": "0% unquoted met · deterministic risk",
+      "live": "https://vendor-audit-ai.netlify.app/",
+      "code": "https://github.com/MikeDominic92/vendor-audit-evidence-pipeline",
+      "test": "https://github.com/MikeDominic92/vendor-audit-evidence-pipeline#30-second-browser-test",
+      "architecture": "https://github.com/MikeDominic92/vendor-audit-evidence-pipeline/blob/main/docs/ARCHITECTURE.md",
+      "decisions": "https://github.com/MikeDominic92/vendor-audit-evidence-pipeline/blob/main/docs/DECISIONS.md"
+    },
+    "gatewaypulse": {
+      "index": "06",
+      "name": "GatewayPulse",
+      "repo": "gateway-pulse-eval-observatory",
+      "group": "c",
+      "focus": ["gateway"],
+      "domain": "LLM Gateway Telemetry, SSE Streaming, and Statistical Calibration",
+      "summary": "Simulates wire-accurate WHATWG SSE streams and pre-first-token failover faults, isolates latency clusters with BubbleUp heatmaps, and computes Wilson 95% CIs and Brier Skill Scores.",
+      "chips": ["WHATWG SSE", "Wilson 95% CI", "Brier Skill"],
+      "eval": "50/50",
+      "eval_passed": 50,
+      "eval_label": "golden evals",
+      "proof": "0.00% secret leak · 100% policy check",
+      "live": "https://gatewaypulse-eval-observatory.netlify.app/",
+      "code": "https://github.com/MikeDominic92/gateway-pulse-eval-observatory",
+      "test": "https://github.com/MikeDominic92/gateway-pulse-eval-observatory#30-second-browser-test",
+      "architecture": "https://github.com/MikeDominic92/gateway-pulse-eval-observatory/blob/main/docs/ARCHITECTURE.md",
+      "decisions": "https://github.com/MikeDominic92/gateway-pulse-eval-observatory/blob/main/docs/DECISIONS.md"
+    }
+  },
+  "certification_groups": {
+    "architecture": "Security Architecture and Cloud",
+    "identity": "Identity and Privileged Access",
+    "foundations": "Security and Network Foundations"
+  },
+  "certifications": [
+    { "name": "Microsoft Cybersecurity Architect Expert (SC-100)", "group": "architecture" },
+    { "name": "Microsoft Identity and Access Administrator (SC-300)", "group": "identity" },
+    { "name": "Microsoft Azure Security Engineer (AZ-500)", "group": "architecture" },
+    { "name": "AWS Certified Security Specialty", "group": "architecture" },
+    { "name": "Google Cloud Professional Cloud Security Engineer", "group": "architecture" },
+    { "name": "CyberArk Defender PAM", "group": "identity" },
+    { "name": "Okta Certified Professional", "group": "identity" },
+    { "name": "SailPoint IdentityIQ", "group": "identity" },
+    { "name": "CompTIA Security+", "group": "foundations" },
+    { "name": "Cisco CCNA", "group": "foundations" }
+  ],
+  "education": "Western Governors University (WGU): B.S. in Cybersecurity and Information Assurance (In Progress)"
+}

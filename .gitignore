@@ -1,0 +1,20 @@
+# Dependencies and environments
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Build output (rebuilt by CI and Netlify)
+dist/
+
+# Temporary QA output
+qa-artifacts/
+playwright-report/
+test-results/
+blob-report/
+
+# Local noise
+.DS_Store
+*.log
+.env
+.env.*
