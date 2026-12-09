@@ -1,8 +1,9 @@
 // Build budget gate: zero sourcemaps, JS under 3072 bytes, no banned strings in any dist/ file, no inline code.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const DIST = new URL('../dist/', import.meta.url).pathname;
+const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const BUDGET = 3072;
 const BANNED = ['Three.js', 'three.module', 'Next.js', '__NEXT_DATA__', 'MatrixRain', 'github-readme-stats', 'vercel.app', 'react-dom'];
 

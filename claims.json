@@ -8,7 +8,7 @@
     "github": "https://github.com/MikeDominic92",
     "email": "MDCheung92@gmail.com",
     "mailto": "mailto:MDCheung92@gmail.com",
-    "portfolio": "https://mikedominic-portfolio.netlify.app"
+    "portfolio": "https://mikedominic-portfolio-26.netlify.app"
   },
   "baseline": {
     "csat_sla": {
@@ -159,7 +159,7 @@
       "eval_passed": 30,
       "eval_label": "synthetic packets",
       "proof": "0% unquoted met · deterministic risk",
-      "live": "https://vendor-audit-ai.netlify.app/",
+      "live": "https://vendorauditai-flagship-26.netlify.app/",
       "code": "https://github.com/MikeDominic92/vendor-audit-evidence-pipeline",
       "test": "https://github.com/MikeDominic92/vendor-audit-evidence-pipeline#30-second-browser-test",
       "architecture": "https://github.com/MikeDominic92/vendor-audit-evidence-pipeline/blob/main/docs/ARCHITECTURE.md",

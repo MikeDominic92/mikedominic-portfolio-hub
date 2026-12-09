@@ -92,7 +92,7 @@ function html(variant, p) {
   const subtitle = isHub
     ? 'Six browser-standalone flagships, five focus lenses, and one claims.json parity contract.'
     : esc(claims.identity.role);
-  const stamp = isHub ? 'Portfolio Hub · mikedominic-portfolio.netlify.app' : 'github.com/MikeDominic92';
+  const stamp = isHub ? 'Portfolio Hub · mikedominic-portfolio-26.netlify.app' : 'github.com/MikeDominic92';
 
   const col1 = isHub
     ? `

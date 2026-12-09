@@ -6,7 +6,7 @@ One static page indexes six browser-standalone flagship systems, and every figur
 [![License: MIT](https://img.shields.io/badge/license-MIT-1B45B8?style=flat-square)](./LICENSE)
 [![Eval parity](https://img.shields.io/badge/eval%20parity-296%2F296-1B45B8?style=flat-square)](./golden/results.json)
 
-[Live site](https://mikedominic-portfolio.netlify.app) · [30-Second Browser Test](#30-second-browser-test) · [3-Minute Local Verification](#3-minute-local-verification) · [Architecture](./docs/ARCHITECTURE.md) · [Decisions](./docs/DECISIONS.md)
+[Live site](https://mikedominic-portfolio-26.netlify.app) · [30-Second Browser Test](#30-second-browser-test) · [3-Minute Local Verification](#3-minute-local-verification) · [Architecture](./docs/ARCHITECTURE.md) · [Decisions](./docs/DECISIONS.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/arch-dark.png">
@@ -18,8 +18,8 @@ One static page indexes six browser-standalone flagship systems, and every figur
 
 ## 30-Second Browser Test
 
-1. Open [mikedominic-portfolio.netlify.app](https://mikedominic-portfolio.netlify.app) and type `SAML` into the Filter box under Flagship Systems. Only OnboardBridge stays listed, and the status line reads `Showing 1 of 6 systems`. Type `<script>x</script>` and an inline notice explains that nothing matched; no script runs.
-2. Clear the filter and open [`?for=grc`](https://mikedominic-portfolio.netlify.app/?for=grc). AegisJIT moves to the first row and VendorAuditAI to the second, under a single hairline break. Metrics, eval counts, and links do not change.
+1. Open [mikedominic-portfolio-26.netlify.app](https://mikedominic-portfolio-26.netlify.app) and type `SAML` into the Filter box under Flagship Systems. Only OnboardBridge stays listed, and the status line reads `Showing 1 of 6 systems`. Type `<script>x</script>` and an inline notice explains that nothing matched; no script runs.
+2. Clear the filter and open [`?for=grc`](https://mikedominic-portfolio-26.netlify.app/?for=grc). AegisJIT moves to the first row and VendorAuditAI to the second, under a single hairline break. Metrics, eval counts, and links do not change.
 3. Press Dark Mode, type `OSCAL`, then press `F5`. Theme, lens, and filter come back from `localStorage` key `portfoliohub:v1:state`. Press Reset Demo in the footer: the URL loses its query, the filter empties, the theme returns to your OS setting, and rows return to `01` through `06`.
 
 ## 3-Minute Local Verification

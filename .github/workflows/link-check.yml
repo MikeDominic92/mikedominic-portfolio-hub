@@ -19,13 +19,13 @@ jobs:
         run: |
           set -u
           urls=(
-            "https://mikedominic-portfolio.netlify.app/"
+            "https://mikedominic-portfolio-26.netlify.app/"
             "https://resolvegraph-flagship-26.netlify.app/"
             "https://onboardbridge-flagship-26.netlify.app/"
             "https://aegisjit-flagship-26.netlify.app/"
             "https://guardflow-ops-preview.netlify.app/"
             "https://gatewaypulse-eval-observatory.netlify.app/"
-            "https://vendor-audit-ai.netlify.app/"
+            "https://vendorauditai-flagship-26.netlify.app/"
           )
           failures=""
           for url in "${urls[@]}"; do
