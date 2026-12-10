@@ -1,4 +1,4 @@
-// Optional progressive enhancement for the static monograph.
+// Optional progressive enhancement for the static showcase page.
 // The page is complete without this file; it adds theme, lens, filter, and state tools.
 // Lens priorities (data-order) and preset slugs (data-alias) live on the lens links in
 // index.html, where tests compare them against claims.json.
@@ -68,7 +68,7 @@ const isDark = () => (s.theme == 'auto' ? dark.matches : s.theme == 'dark');
 
 const render = () => {
   root.dataset.theme = s.theme;
-  $('theme-btn').textContent = isDark() ? 'Light Mode' : 'Dark Mode';
+  $('theme-label').textContent = isDark() ? 'Light Mode' : 'Dark Mode';
 
   const lens = lenses.find((a) => a.dataset.lens == s.focus)!;
   const pri = lens.dataset.order || '';
@@ -85,11 +85,11 @@ const render = () => {
   if (input.value != s.query) input.value = s.query;
 
   for (const a of lenses) a == lens ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
-  const name = lens.textContent;
+  const name = lens.dataset.name || lens.textContent;
   const note = $('focus-note');
   note.hidden = !pri;
   note.textContent = `Focus: ${name}. Closest matches listed first.`;
-  $('index-status').textContent = `Showing ${shown} of 6 systems · ${name} lens.`;
+  $('index-status').textContent = `Showing ${shown} of 6 systems\u00a0· ${name} lens.`;
   const alert = $('empty-alert');
   alert.hidden = !!shown;
   alert.textContent = shown ? '' : alert.dataset.msg!;
@@ -109,8 +109,11 @@ input.oninput = () => {
   render();
 };
 
+const menu = $<HTMLDetailsElement>('state-menu');
+// Clicking anywhere outside the State & Export popover closes it.
 document.onclick = (e) => {
   const t = (e.target as Element).closest<HTMLElement>('[data-lens],[data-act]');
+  if (!menu.contains(e.target as Node)) menu.open = false;
   const act = t?.dataset.act;
   if (!t) return;
   if (act == 'export') {

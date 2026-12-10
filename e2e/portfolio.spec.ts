@@ -16,6 +16,15 @@ const DEFAULT_ORDER = flagships.map((f) => f.name);
 const ORIGIN = `http://127.0.0.1:${process.env.PREVIEW_PORT ?? 4173}`;
 const KEY = 'portfoliohub:v1:state';
 const REPORT = join('qa-artifacts', 'qa-report.json');
+// Visible pill labels; claims.json keeps the canonical lens keys and priorities.
+const PILL: Record<string, string> = {
+  'support-rca': 'Support & SQL',
+  solutions: 'Solutions & SSO',
+  grc: 'IAM & GRC',
+  'people-ai': 'People AI Ops',
+  gateway: 'LLM Gateway',
+};
+const SLUGS = Object.keys(byId);
 
 // qa-report.json is merged after every record so a worker restart never loses earlier results.
 function record(section: string, key: string, value: unknown): void {
@@ -99,7 +108,7 @@ async function claimParity(page: Page): Promise<string[]> {
 test.describe('zero-JS first paint', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
 
-  test('static monograph renders completely without JavaScript', async ({ page }) => {
+  test('static showcase renders completely without JavaScript', async ({ page }) => {
     const problems = guard(page);
     await page.goto('/');
     await expect(page.locator('h1')).toHaveText('Michael Hoang');
@@ -108,14 +117,19 @@ test.describe('zero-JS first paint', () => {
     expect(await claimParity(page)).toEqual([]);
     for (const k of ['csat_sla', 'zero_edit', 'eval_lab'])
       await expect(page.locator(`[data-claim="baseline.${k}.value"]`)).toBeVisible();
-    await expect(page.locator('.direct-links a')).toHaveText(['GitHub', 'Email', 'Systems']);
+    await expect(page.locator('.hero-ctas a')).toHaveText(['Explore 6 Live Systems', 'GitHub Profile', 'Email Michael']);
+    await expect(page.locator('.topnav a')).toHaveText(['Systems', 'Verification', 'Background']);
     await expect(page.locator('a[href="https://github.com/MikeDominic92"]').first()).toBeVisible();
-    await expect(page.locator('a[href="mailto:MDCheung92@gmail.com"]')).toBeVisible();
+    await expect(page.locator('a[href="mailto:MDCheung92@gmail.com"]').first()).toBeVisible();
     for (const f of flagships) {
-      const row = page.locator('.project', { hasText: f.name });
-      await expect(row.locator('.project-links a')).toHaveText(['Live Demo', 'Code', '30s Test', 'Architecture']);
+      const row = page.locator('#project-list > li', { has: page.locator('.project-title', { hasText: f.name }) });
+      await expect(row.locator('.project-links a')).toHaveText(['Launch Live App', 'GitHub Code', 'Architecture']);
+      await expect(row.locator('.project-links a').first()).toHaveAttribute('href', (f as any).live);
+      await expect(row.locator('.test-pill')).toHaveText('30s Browser Test');
       await expect(row.locator('.eval')).toHaveText(f.eval);
     }
+    await expect(page.locator('.project-links a[href="https://vendorauditai-flagship-26.netlify.app/"]')).toHaveCount(1);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://mikedominic-portfolio-26.netlify.app/');
     const diagram = page.locator('img.diagram-light');
     await diagram.scrollIntoViewIfNeeded();
     await expect(diagram).toBeVisible();
@@ -163,9 +177,11 @@ test.describe('focus lenses', () => {
       await expect(breakRow).toHaveCount(1);
       expect(await page.locator('#project-list > li').nth(want.length).getAttribute('data-group-break')).toBe('true');
       await expect(page.locator('#focus-note')).toBeVisible();
-      await expect(page.locator('#focus-note')).toHaveText(`Focus: ${label}. Closest matches listed first.`);
+      await expect(page.locator('#focus-note')).toHaveText(`Focus: ${PILL[lens]}. Closest matches listed first.`);
       await expect(page.locator(`.lenses a[data-lens="${lens}"]`)).toHaveAttribute('aria-current', 'true');
-      await expect(page.locator('#index-status')).toHaveText(`Showing 6 of 6 systems · ${label} lens.`);
+      await expect(page.locator(`.lenses a[data-lens="${lens}"]`)).toHaveText(PILL[lens]);
+      expect(label.length).toBeGreaterThan(0);
+      await expect(page.locator('#index-status')).toHaveText(`Showing 6 of 6 systems · ${PILL[lens]} lens.`);
       expect(problems).toEqual([]);
       record('lenses', `for=${lens}`, titles);
     });
@@ -192,8 +208,11 @@ test.describe('focus lenses', () => {
       results[alias] = first;
     }
     expect((await visibleTitles(page)).length).toBe(6);
-    expect(await page.locator('img').count()).toBe(2);
-    expect(await page.locator('img:not(.diagram-light):not(.diagram-dark)').count()).toBe(0);
+    // Exactly the two diagrams plus the six committed app screenshots: no logos or company images.
+    expect(await page.locator('img').count()).toBe(8);
+    expect((await page.$$eval('img:not(.diagram-light):not(.diagram-dark)', (els) => els.map((i) => i.getAttribute('src')))).sort()).toEqual(
+      SLUGS.map((s) => `/previews/${s}.png`).sort(),
+    );
     await page.goto('/?profile=tines-grc-automation');
     expect((await visibleTitles(page)).slice(0, 2)).toEqual(['AegisJIT', 'VendorAuditAI']);
     await page.goto('/?profile=ethena-compliance-saas');
@@ -300,10 +319,50 @@ test.describe('visual, layout, and accessibility matrix', () => {
         );
         expect(glass, 'backdrop-filter behind content').toEqual([]);
 
-        const radius = await page.$$eval('.btn, .chips li, input, .project, .diagram, .menu-panel', (els) =>
-          els.filter((e) => getComputedStyle(e).borderRadius !== '0px').length,
+        // SaaS depth: rounded cards and controls, a bordered surface, and a soft shadow on every product card.
+        const square = await page.$$eval('.btn, .chips li, .project, .diagram, .proof-card, .browser, .lenses a', (els) =>
+          els.filter((e) => getComputedStyle(e).borderRadius === '0px').map((e) => e.className),
         );
-        expect(radius).toBe(0);
+        expect(square, 'square-cornered controls').toEqual([]);
+        const flat = await page.$$eval('.project', (els) => els.filter((e) => getComputedStyle(e).boxShadow === 'none').length);
+        expect(flat).toBe(0);
+        // Glass lives only on floating chrome, and reading surfaces stay matte.
+        const topGlass = await page.$eval('.topbar', (e) => getComputedStyle(e, '::before').backdropFilter);
+        expect(topGlass).toContain('blur');
+        const popGlass = await page.$eval('.glass-popover', (e) => getComputedStyle(e).backdropFilter);
+        expect(popGlass).toContain('blur');
+        const topbarHeight = await page.$eval('.topbar', (e) => e.getBoundingClientRect().height);
+        expect(topbarHeight).toBe(64);
+
+        // All six app screenshots load from this origin inside browser frames at 16:10.
+        const shots = page.locator('#project-list .shot img');
+        await expect(shots).toHaveCount(6);
+        const previews: { src: string; natural: number; ratio: number; frame: boolean; loading: string }[] = [];
+        for (let i = 0; i < 6; i++) {
+          const img = shots.nth(i);
+          await img.scrollIntoViewIfNeeded();
+          await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth), { timeout: 15_000 }).toBeGreaterThan(0);
+          previews.push(
+            await img.evaluate((el: HTMLImageElement) => {
+              const r = el.parentElement!.getBoundingClientRect();
+              return {
+                src: el.getAttribute('src')!,
+                natural: el.naturalWidth,
+                ratio: Math.round((r.width / r.height) * 100) / 100,
+                frame: !!el.closest('.browser')?.querySelector('.browser-bar .url')?.textContent?.endsWith('.netlify.app'),
+                loading: el.loading,
+              };
+            }),
+          );
+        }
+        expect(previews.map((p) => p.src)).toEqual(SLUGS.map((s) => `/previews/${s}.png`));
+        for (const p of previews) {
+          expect(p.natural, p.src).toBe(1440);
+          expect(p.ratio, p.src).toBeCloseTo(1.6, 1);
+          expect(p.frame, p.src).toBe(true);
+        }
+        expect(previews.map((p) => p.loading)).toEqual(['eager', 'lazy', 'lazy', 'lazy', 'lazy', 'lazy']);
+        await page.evaluate(() => window.scrollTo(0, 0));
 
         const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
         const violations = axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
@@ -323,6 +382,7 @@ test.describe('visual, layout, and accessibility matrix', () => {
           fonts: fonts.loaded,
           inter: fonts.inter.length,
           backdrop_on_content: glass.length,
+          previews_loaded: previews.filter((p) => p.natural > 0).length,
           console_or_network_problems: problems.length,
         });
         await ctx.close();
@@ -341,7 +401,7 @@ test.describe('visual, layout, and accessibility matrix', () => {
     await expect(page.locator('#theme-btn')).toHaveText('Light Mode');
     await expect(page.locator('img.diagram-dark')).toBeVisible();
     await expect(page.locator('img.diagram-light')).toBeHidden();
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe('rgb(8, 17, 26)');
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe('rgb(8, 12, 20)');
     const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
     expect(axe.violations.map((v) => v.id)).toEqual([]);
     // Explicit light wins over an OS dark preference too.
@@ -349,7 +409,7 @@ test.describe('visual, layout, and accessibility matrix', () => {
     await page.locator('#theme-btn').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await expect(page.locator('img.diagram-light')).toBeVisible();
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe('rgb(255, 255, 255)');
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe('rgb(246, 248, 252)');
     expect(problems).toEqual([]);
     record('theme', 'manual_toggle', { dark_axe_violations: axe.violations.length, overrides_os: true });
     await ctx.close();
@@ -407,7 +467,9 @@ test.describe('live filter mutation fuzz', () => {
     expect(await visibleTitles(page)).toEqual(['AegisJIT']);
     expect(await page.evaluate(() => (window as any).__xss)).toBeUndefined();
     expect(await page.locator('script').count()).toBe(scriptsBefore);
-    expect(await page.locator('#project-list img, #project-list script').count()).toBe(0);
+    expect(await page.locator('#project-list script').count()).toBe(0);
+    expect(await page.$$eval('#project-list img', (els) => els.map((i) => i.getAttribute('src')))).toEqual(SLUGS.map((s) => `/previews/${s}.png`));
+    expect(await page.locator('#project-list [onerror]').count()).toBe(0);
     expect(problems).toEqual([]);
     record('fuzz', 'visible_rows_by_input', results);
   });
@@ -532,9 +594,15 @@ test.describe('build budget', () => {
     expect(maps).toEqual([]);
     expect(jsBytes).toBeLessThan(3072);
     expect(banned).toEqual([]);
+    // Palette and type discipline: no generic purple accents, no CDN fonts, no off-system families.
+    const offBrand = ['#6366f1', '#7c3aed', '#8b5cf6', '#7c5cff', 'fonts.googleapis', 'fonts.gstatic', 'fraunces', 'playfair', '"inter"'].filter((b) =>
+      text.includes(b),
+    );
+    expect(offBrand).toEqual([]);
+    expect(pngs.filter((p) => p.f.includes('previews')).length).toBe(6);
     expect(html).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/i);
     expect(html).not.toMatch(/<style[\s>]|\sstyle="/i);
     for (const p of pngs) expect(p.kb, p.f).toBeLessThan(1024);
-    record('build', 'budget', { files: files.length, maps: maps.length, js_bytes: jsBytes, js_budget: 3072, banned_runtime_strings: banned.length, pngs });
+    record('build', 'budget', { files: files.length, maps: maps.length, js_bytes: jsBytes, js_budget: 3072, banned_runtime_strings: banned.length, off_brand_strings: offBrand.length, pngs });
   });
 });
