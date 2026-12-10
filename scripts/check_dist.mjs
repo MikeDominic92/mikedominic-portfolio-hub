@@ -19,7 +19,7 @@ const maps = files.filter((f) => f.endsWith('.map'));
 const js = files.filter((f) => f.endsWith('.js'));
 const jsBytes = js.reduce((n, f) => n + statSync(f).size, 0);
 // Every text file in dist/ (HTML, JS, CSS, SVG, manifests) is scanned case-insensitively.
-const textFiles = files.filter((f) => !/\.(png|woff2?|ico|jpe?g|gif|webp)$/i.test(f));
+const textFiles = files.filter((f) => !/\.(png|woff2?|ico|jpe?g|gif|webp|webm|mp4)$/i.test(f));
 const bannedHits = textFiles.flatMap((f) => {
   const text = readFileSync(f, 'utf8').toLowerCase();
   return BANNED.filter((b) => text.includes(b.toLowerCase())).map((b) => `${rel(f)}: ${b}`);

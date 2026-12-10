@@ -889,6 +889,7 @@ h2 {
 }
 
 .shot {
+  position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   background: var(--surface);
@@ -902,8 +903,20 @@ h2 {
   transition: scale var(--slow) var(--ease);
 }
 
+.shot-reel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  pointer-events: none;
+  transition: scale var(--slow) var(--ease);
+}
+
 @media (hover: hover) {
-  .project:hover .shot img {
+  .project:hover .shot img,
+  .project:hover .shot-reel {
     scale: 1.015;
   }
 }
@@ -1449,7 +1462,12 @@ h2 {
     animation-duration: 0.01ms !important;
   }
 
+  .shot-reel {
+    display: none;
+  }
+
   .project:hover .shot img,
+  .project:hover .shot-reel,
   .btn-primary:hover .ico,
   .btn:active {
     scale: none;

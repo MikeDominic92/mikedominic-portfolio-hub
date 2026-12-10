@@ -35,7 +35,7 @@ SIBLINGS = [
 JACCARD_LIMIT = 0.35
 
 SKIP_DIRS = {".git", "node_modules", ".venv", "qa-artifacts", "playwright-report", "test-results", "__pycache__", ".pytest_cache"}
-BINARY = {".png", ".woff2", ".woff", ".ico", ".jpg", ".jpeg", ".gif", ".webp", ".zip"}
+BINARY = {".png", ".woff2", ".woff", ".ico", ".jpg", ".jpeg", ".gif", ".webp", ".zip", ".webm", ".mp4"}
 PROSE = {".md", ".html", ".svg", ".txt", ".json", ".toml"}
 LOCKFILES = {"package-lock.json", "uv.lock"}
 # Files that must spell out the denylist in order to enforce it.
