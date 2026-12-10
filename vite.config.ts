@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+import { resolveLinkMode, resolveLinks, type FlagshipSlug } from './src/links.ts';
 
 // The preview server enforces the exact production header set from netlify.toml,
 // so Playwright fails on any CSP violation before a deploy ever would.
@@ -19,7 +20,44 @@ const headers = Object.fromEntries(
   ].map((h) => [h, header(h)]),
 );
 
+// Build-time link wiring keeps zero-JS first paint intact and adds 0 bytes to runtime JS.
+function flagshipLinksPlugin(): Plugin {
+  const resolved = resolveLinks(resolveLinkMode(process.env.LINK_MODE));
+  const rewrite = (html: string): string => {
+    let out = html.replace(
+      /(<a\b[^>]*\bhref=")[^"]+("[^>]*\bdata-studio-link="true")/g,
+      `$1${resolved.unifiedStudio}$2`,
+    );
+    for (const slug of Object.keys(resolved.flagships) as FlagshipSlug[]) {
+      const entry = resolved.flagships[slug];
+      out = out.replace(
+        new RegExp(`(<a\\b[^>]*\\bhref=")[^"]+("[^>]*\\bdata-app="${slug}")`, 'g'),
+        `$1${entry.app}$2`,
+      );
+      out = out.replace(
+        new RegExp(
+          `(<a\\b[^>]*\\bhref=")[^"]+("[^>]*\\bdata-tour="${slug}"[^>]*>)[^<]+(</a>)`,
+          'g',
+        ),
+        `$1${entry.landing}$2${entry.landingLabel}$3`,
+      );
+    }
+    return out;
+  };
+  return {
+    name: 'flagship-links-html',
+    enforce: 'post',
+    generateBundle(_opts, bundle) {
+      const entry = bundle['index.html'];
+      if (entry && entry.type === 'asset' && typeof entry.source === 'string') {
+        entry.source = rewrite(entry.source);
+      }
+    },
+  };
+}
+
 export default defineConfig({
+  plugins: [flagshipLinksPlugin()],
   build: {
     sourcemap: false,
     target: 'es2022',

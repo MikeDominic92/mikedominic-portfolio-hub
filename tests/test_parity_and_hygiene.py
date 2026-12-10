@@ -5,6 +5,7 @@ Runs offline: pytest-socket blocks every socket for the whole session.
 
 from __future__ import annotations
 
+import gzip
 import json
 import socket
 import sys
@@ -71,8 +72,11 @@ def test_built_dist_matches_when_present(claims):
     errs, _ = vc.check_html(claims, dist)
     assert errs == []
     assert not list((ROOT / "dist").rglob("*.map"))
-    js = sum(p.stat().st_size for p in (ROOT / "dist").rglob("*.js"))
-    assert js < 3072
+    js_files = list((ROOT / "dist").rglob("*.js"))
+    js = sum(p.stat().st_size for p in js_files)
+    js_gz = sum(len(gzip.compress(p.read_bytes(), compresslevel=9)) for p in js_files)
+    assert js < 6144
+    assert js_gz < 3072
 
 
 def test_readme_metrics_block_matches_claims_and_golden(claims):

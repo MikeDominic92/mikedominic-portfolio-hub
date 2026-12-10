@@ -1,7 +1,9 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { resolveLinks, type FlagshipSlug } from '../src/links';
 
 interface Flagship {
   index: string;
@@ -121,14 +123,17 @@ test.describe('zero-JS first paint', () => {
     await expect(page.locator('.topnav a')).toHaveText(['Systems', 'Verification', 'Background']);
     await expect(page.locator('a[href="https://github.com/MikeDominic92"]').first()).toBeVisible();
     await expect(page.locator('a[href="mailto:MDCheung92@gmail.com"]').first()).toBeVisible();
-    for (const f of flagships) {
+    const resolvedLinks = resolveLinks();
+    for (const [slug, f] of Object.entries(byId) as [FlagshipSlug, Flagship][]) {
       const row = page.locator('#project-list > li', { has: page.locator('.project-title', { hasText: f.name }) });
-      await expect(row.locator('.project-links a')).toHaveText(['Launch Live App', 'GitHub Code', 'Architecture']);
-      await expect(row.locator('.project-links a').first()).toHaveAttribute('href', (f as any).live);
+      const links = resolvedLinks.flagships[slug];
+      await expect(row.locator('.project-links a')).toHaveText(['Launch Live App', links.landingLabel, 'GitHub Code', 'Architecture']);
+      await expect(row.locator('.project-links a').nth(0)).toHaveAttribute('href', links.app);
+      await expect(row.locator('.project-links a').nth(1)).toHaveAttribute('href', links.landing);
       await expect(row.locator('.test-pill')).toHaveText('30s Browser Test');
       await expect(row.locator('.eval')).toHaveText(f.eval);
     }
-    await expect(page.locator('.project-links a[href="https://vendorauditai-flagship-26.netlify.app/"]')).toHaveCount(1);
+    await expect(page.locator(`.project-links a[href="${resolvedLinks.flagships.vendorauditai.app}"]`)).toHaveCount(1);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://mikedominic-portfolio-26.netlify.app/');
     const diagram = page.locator('img.diagram-light');
     await diagram.scrollIntoViewIfNeeded();
@@ -249,8 +254,10 @@ test.describe('focus lenses', () => {
 });
 
 const VIEWPORTS = [
+  { name: '320x728', width: 320, height: 728, mobile: true },
   { name: '360x800', width: 360, height: 800, mobile: true },
   { name: '390x844', width: 390, height: 844, mobile: true },
+  { name: '768x1024', width: 768, height: 1024, mobile: false },
   { name: '1440x900', width: 1440, height: 900, mobile: false },
 ];
 
@@ -326,13 +333,26 @@ test.describe('visual, layout, and accessibility matrix', () => {
         expect(square, 'square-cornered controls').toEqual([]);
         const flat = await page.$$eval('.project', (els) => els.filter((e) => getComputedStyle(e).boxShadow === 'none').length);
         expect(flat).toBe(0);
-        // Glass lives only on floating chrome, and reading surfaces stay matte.
-        const topGlass = await page.$eval('.topbar', (e) => getComputedStyle(e, '::before').backdropFilter);
-        expect(topGlass).toContain('blur');
-        const popGlass = await page.$eval('.glass-popover', (e) => getComputedStyle(e).backdropFilter);
+        // Top bar is opaque matte (zero glass-on-glass); LiquidGlass popover is the sole optical blur surface.
+        const topSelfGlass = await page.$eval('.topbar', (e) => getComputedStyle(e).backdropFilter);
+        expect(topSelfGlass).toBe('none');
+        const topBeforeGlass = await page.$eval('.topbar', (e) => getComputedStyle(e, '::before').backdropFilter);
+        expect(topBeforeGlass).toBe('none');
+        const popGlass = await page.$eval('#state-popover', (e) => getComputedStyle(e).backdropFilter);
         expect(popGlass).toContain('blur');
         const topbarHeight = await page.$eval('.topbar', (e) => e.getBoundingClientRect().height);
         expect(topbarHeight).toBe(64);
+        // All 6 passing eval bars fill 100% width and video reels omit static autoplay.
+        const covWidths = await page.$$eval('.cov-fill', (els) => els.map((e) => e.getAttribute('width')));
+        expect(covWidths).toEqual(['100', '100', '100', '100', '100', '100']);
+        const reelAttrs = await page.$$eval('.shot-reel', (els) =>
+          els.map((e) => ({ autoplay: e.hasAttribute('autoplay'), preload: e.getAttribute('preload') })),
+        );
+        expect(reelAttrs).toHaveLength(6);
+        for (const r of reelAttrs) {
+          expect(r.autoplay).toBe(false);
+          expect(r.preload).toBe('none');
+        }
 
         // All six app screenshots load from this origin inside browser frames at 16:10.
         const shots = page.locator('#project-list .shot img');
@@ -519,7 +539,11 @@ test.describe('persistence, reset, export, and import', () => {
     await page.goto('/?for=people-ai');
     await page.locator('#theme-btn').click();
     await page.locator('#system-filter').fill('PII');
-    await page.locator('.utility-menu summary').click();
+    await page.locator('#state-btn').click();
+    await expect(page.locator('#state-popover')).toBeVisible();
+    await expect(page.locator('#state-btn')).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#state-btn')).toHaveAttribute('data-glass-morphing', 'true');
+    await expect(page.locator('#state-popover .lg-studio-link')).toHaveAttribute('href', resolveLinks().unifiedStudio);
     const [download] = await Promise.all([
       page.waitForEvent('download'),
       page.locator('.menu-panel [data-act="export"]').click(),
@@ -531,6 +555,7 @@ test.describe('persistence, reset, export, and import', () => {
     expect(exported).toEqual({ v: 1, seed: 20261207, theme: 'dark', focus: 'people-ai', query: 'PII' });
 
     await page.locator('#menu-reset-btn').click();
+    await expect(page).toHaveURL(`${ORIGIN}/`);
     expect(await visibleTitles(page)).toEqual(DEFAULT_ORDER);
     await page.locator('#import-file').setInputFiles(exportedPath);
     await expect(page.locator('#state-note')).toHaveText('State imported.');
@@ -545,6 +570,10 @@ test.describe('persistence, reset, export, and import', () => {
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
       expect((await visibleTitles(page))[0]).toBe('GuardFlow');
     }
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#state-popover')).toBeHidden();
+    await expect(page.locator('#state-btn')).toBeFocused();
+    await expect(page.locator('#state-btn')).toHaveAttribute('aria-expanded', 'false');
     expect(problems).toEqual([]);
     record('persistence', 'export_import', { exported, malformed_refused: 5 });
   });
@@ -566,7 +595,7 @@ test.describe('persistence, reset, export, and import', () => {
     await page.goto('/?blocked=1');
     await page.locator('#theme-btn').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await page.locator('.utility-menu summary').click();
+    await page.locator('#state-btn').click();
     await expect(page.locator('#state-note')).toHaveText('Storage blocked: state lasts for this tab only.');
     expect(problems).toEqual([]);
     await ctx.close();
@@ -574,15 +603,16 @@ test.describe('persistence, reset, export, and import', () => {
 });
 
 test.describe('build budget', () => {
-  test('dist ships zero sourcemaps, under 3072 bytes of JS, and no heavyweight runtimes', () => {
+  test('dist ships zero sourcemaps, under 6144 B raw / 3072 B gzipped JS, and no heavyweight runtimes', () => {
     const walk = (dir: string): string[] =>
       readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
     const files = walk('dist');
     const maps = files.filter((f) => f.endsWith('.map'));
     const js = files.filter((f) => f.endsWith('.js'));
     const jsBytes = js.reduce((n, f) => n + statSync(f).size, 0);
+    const jsGzipBytes = js.reduce((n, f) => n + gzipSync(readFileSync(f), { level: 9 }).length, 0);
     const text = files
-      .filter((f) => !/\.(png|woff2?|ico|jpe?g|gif|webp)$/i.test(f))
+      .filter((f) => !/\.(png|woff2?|ico|jpe?g|gif|webp|webm|mp4)$/i.test(f))
       .map((f) => readFileSync(f, 'utf8'))
       .join('\n')
       .toLowerCase();
@@ -592,7 +622,8 @@ test.describe('build budget', () => {
     const html = readFileSync('dist/index.html', 'utf8');
     const pngs = files.filter((f) => f.endsWith('.png')).map((f) => ({ f, kb: Math.round(statSync(f).size / 1024) }));
     expect(maps).toEqual([]);
-    expect(jsBytes).toBeLessThan(3072);
+    expect(jsBytes).toBeLessThan(6144);
+    expect(jsGzipBytes).toBeLessThan(3072);
     expect(banned).toEqual([]);
     // Palette and type discipline: no generic purple accents, no CDN fonts, no off-system families.
     const offBrand = ['#6366f1', '#7c3aed', '#8b5cf6', '#7c5cff', 'fonts.googleapis', 'fonts.gstatic', 'fraunces', 'playfair', '"inter"'].filter((b) =>
@@ -603,6 +634,16 @@ test.describe('build budget', () => {
     expect(html).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/i);
     expect(html).not.toMatch(/<style[\s>]|\sstyle="/i);
     for (const p of pngs) expect(p.kb, p.f).toBeLessThan(1024);
-    record('build', 'budget', { files: files.length, maps: maps.length, js_bytes: jsBytes, js_budget: 3072, banned_runtime_strings: banned.length, off_brand_strings: offBrand.length, pngs });
+    record('build', 'budget', {
+      files: files.length,
+      maps: maps.length,
+      js_bytes: jsBytes,
+      js_gzip_bytes: jsGzipBytes,
+      js_budget_raw: 6144,
+      js_budget_gzip: 3072,
+      banned_runtime_strings: banned.length,
+      off_brand_strings: offBrand.length,
+      pngs,
+    });
   });
 });

@@ -1,3 +1,5 @@
+@import "./liquidglass-popover.css";
+
 /* Michael Hoang Portfolio Hub: executive engineering showcase. See DESIGN.md and tokens.json.
    Three locked self-hosted families, latin subset only. */
 
@@ -55,7 +57,7 @@
   --verified: light-dark(#047857, #34D399);
   --verified-soft: light-dark(#ECFDF5, rgba(52, 211, 153, 0.1));
   --track: light-dark(#E2E8F0, rgba(148, 163, 184, 0.18));
-  --glass: light-dark(rgba(246, 248, 252, 0.78), rgba(8, 12, 20, 0.72));
+  --topbar-bg: light-dark(#FFFFFF, #08111A);
   --rim: light-dark(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.05));
   --sh-1: light-dark(rgba(15, 23, 42, 0.05), rgba(0, 0, 0, 0.35));
   --sh-2: light-dark(rgba(15, 23, 42, 0.07), rgba(0, 0, 0, 0.45));
@@ -276,24 +278,14 @@ a {
   font-size: 1rem;
 }
 
-/* Top bar: the only glass surface besides the popover. The blur sits on a pseudo layer so the
-   header never becomes a backdrop root and the popover can blur the page behind it. */
+/* Top bar: crisp opaque matte so the unfolded LiquidGlass popover is the sole optical blur surface. */
 .topbar {
   position: sticky;
   top: 0;
   z-index: 50;
   height: var(--top);
+  background: var(--topbar-bg);
   border-bottom: 1px solid var(--border);
-}
-
-.topbar::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(14px) saturate(1.5);
-  backdrop-filter: blur(14px) saturate(1.5);
 }
 
 .topbar-inner {
@@ -373,85 +365,28 @@ a {
   padding: 0 12px;
 }
 
-.utility-menu {
-  position: relative;
+.topbar .lg-trigger {
+  padding: 0;
+  border: 0;
+  min-height: 40px;
 }
 
-.utility-menu summary {
-  list-style: none;
+.topbar .lg-trigger:hover {
+  background: transparent;
 }
 
-.utility-menu summary::-webkit-details-marker {
-  display: none;
-}
-
-.utility-menu[open] summary {
-  background: var(--sunken);
-  color: var(--ink);
-}
-
-.glass-popover {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  z-index: 60;
-  display: grid;
-  gap: 8px;
-  width: 260px;
-  padding: 14px;
-  border: 1px solid var(--border-strong);
-  border-radius: 12px;
-  background: light-dark(rgba(255, 255, 255, 0.86), rgba(15, 22, 36, 0.86));
-  -webkit-backdrop-filter: blur(18px) saturate(1.6);
-  backdrop-filter: blur(18px) saturate(1.6);
-  box-shadow: var(--shadow-lift);
-}
-
-.menu-title {
-  color: var(--muted);
-  font: 600 0.75rem/1.4 var(--mono);
-  letter-spacing: 0.04em;
-}
-
-.glass-popover .btn {
-  justify-content: flex-start;
-  width: 100%;
+.topbar .lg-trigger:active {
+  translate: none;
 }
 
 .state-note {
   min-height: 1.2em;
-  color: var(--muted);
+  color: var(--lg-muted, var(--muted));
   font-size: 0.8125rem;
 }
 
 .state-note:empty {
   display: none;
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .topbar::before {
-    background: var(--canvas);
-  }
-
-  .glass-popover {
-    background: var(--surface);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .topbar::before,
-  .glass-popover {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-
-  .topbar::before {
-    background: var(--canvas);
-  }
-
-  .glass-popover {
-    background: var(--surface);
-  }
 }
 
 /* Hero band: 58 / 42 on desktop. */
@@ -652,7 +587,7 @@ h1 {
 }
 
 .cov-fill {
-  fill: var(--accent);
+  fill: var(--verified);
 }
 
 .cov-val {
@@ -828,6 +763,41 @@ h2 {
 .project:hover {
   border-color: var(--border-strong);
   box-shadow: var(--shadow-lift);
+}
+
+/* Scoped View Transition names so Role Lens card reordering glides matching flagships smoothly */
+#p-resolvegraph {
+  view-transition-name: project-resolvegraph;
+}
+
+#p-onboardbridge {
+  view-transition-name: project-onboardbridge;
+}
+
+#p-aegisjit {
+  view-transition-name: project-aegisjit;
+}
+
+#p-guardflow {
+  view-transition-name: project-guardflow;
+}
+
+#p-vendorauditai {
+  view-transition-name: project-vendorauditai;
+}
+
+#p-gatewaypulse {
+  view-transition-name: project-gatewaypulse;
+}
+
+::view-transition-group(*) {
+  animation-duration: 220ms;
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
 }
 
 #project-list[data-focused] > li:not([data-group-break], [data-group-break] ~ li) {
@@ -1292,6 +1262,27 @@ h2 {
 
 /* Responsive */
 @media (max-width: 1080px) {
+  .topbar-inner {
+    gap: 12px;
+  }
+
+  .top-actions .btn-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .icon-btn,
+  .topbar .lg-trigger-face {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+
   .verify-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1354,6 +1345,12 @@ h2 {
     padding: 0;
   }
 
+  .topbar .lg-trigger-face {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+
   .btn,
   .lenses a,
   .filter input,
@@ -1392,11 +1389,20 @@ h2 {
 
   .top-actions,
   .utilities {
-    gap: 0;
+    gap: 4px;
+  }
+
+  .brand {
+    gap: 6px;
+  }
+
+  .monogram {
+    width: 30px;
+    height: 30px;
   }
 
   .wordmark {
-    font-size: 1rem;
+    font-size: 0.9rem;
   }
 
   .hero-ctas .btn {
@@ -1464,6 +1470,12 @@ h2 {
 
   .shot-reel {
     display: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 
   .project:hover .shot img,

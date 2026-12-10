@@ -1,7 +1,8 @@
 // Optional progressive enhancement for the static showcase page.
-// The page is complete without this file; it adds theme, lens, filter, and state tools.
-// Lens priorities (data-order) and preset slugs (data-alias) live on the lens links in
-// index.html, where tests compare them against claims.json.
+// The page is complete without this file; it adds LiquidGlass popover morphing,
+// theme, lens View Transitions, filter, offscreen video reel pausing, and state tools.
+
+import { initLiquidGlassPopovers, isReducedMotion, reducedMotionQuery } from './liquidglass-popover';
 
 type Theme = 'auto' | 'light' | 'dark';
 interface State {
@@ -13,18 +14,27 @@ interface State {
 }
 
 const KEY = 'portfoliohub:v1:state';
+const D = document;
+const H = history;
+const LS = localStorage;
 const fresh = (): State => ({ v: 1, seed: 20261207, theme: 'auto', focus: '', query: '' });
 
-const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const root = document.documentElement;
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => D.getElementById(id) as T;
+const qsa = <T extends HTMLElement = HTMLElement>(sel: string) => [...D.querySelectorAll<T>(sel)];
+const root = D.documentElement;
 const list = $('project-list');
 const rows = [...list.children] as HTMLElement[];
 const input = $<HTMLInputElement>('system-filter');
 const file = $<HTMLInputElement>('import-file');
-const lenses = [...document.querySelectorAll<HTMLAnchorElement>('[data-lens]')];
-const dark = matchMedia('(prefers-color-scheme: dark)');
+const lenses = qsa<HTMLAnchorElement>('[data-lens]');
+const dark = matchMedia('(prefers-color-scheme:dark)');
 
-// Unknown or hostile values resolve to the neutral "All" lens.
+// Progressive View Transitions helper; cleanly skipped when reduced motion is preferred.
+const vt = (fn: () => void) => {
+  const start = (D as { startViewTransition?: (cb: () => void) => unknown }).startViewTransition;
+  start && !isReducedMotion() ? start.call(D, fn) : fn();
+};
+
 const norm = (raw: unknown): string => {
   const v = String(raw).trim().toLowerCase();
   const d = lenses.find((a) => a.dataset.order && (a.dataset.lens == v || a.dataset.alias!.split(' ').includes(v)));
@@ -44,14 +54,14 @@ const notify = (msg: string) => ($('state-note').textContent = msg);
 
 let s = fresh();
 try {
-  s = valid(JSON.parse(localStorage.getItem(KEY)!)) || s;
+  s = valid(JSON.parse(LS.getItem(KEY)!)) || s;
 } catch {
   // Unreadable or blocked storage: keep defaults in memory.
 }
 
 const save = () => {
   try {
-    localStorage.setItem(KEY, JSON.stringify(s));
+    LS.setItem(KEY, JSON.stringify(s));
   } catch {
     notify('Storage blocked: state lasts for this tab only.');
   }
@@ -61,7 +71,7 @@ const setUrl = () => {
   const u = new URL(location.href);
   u.searchParams.delete('profile');
   s.focus ? u.searchParams.set('for', s.focus) : u.searchParams.delete('for');
-  history.replaceState(null, '', u);
+  H.replaceState(null, '', u);
 };
 
 const isDark = () => (s.theme == 'auto' ? dark.matches : s.theme == 'dark');
@@ -99,9 +109,29 @@ const params = new URLSearchParams(location.search);
 const asked = params.get('for') ?? params.get('profile');
 if (asked != null) s.focus = norm(asked);
 
-for (const el of document.querySelectorAll<HTMLElement>('[data-js]')) el.hidden = false;
+for (const el of qsa('[data-js]')) el.hidden = false;
+initLiquidGlassPopovers();
 render();
 dark.onchange = render;
+
+// Mobile GPU and battery guard: play reels only when visible and neither reduced-motion nor Save-Data is active.
+const reels = qsa<HTMLVideoElement>('.shot-reel');
+const canPlay = () => !isReducedMotion() && !((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+if (reels.length && 'IntersectionObserver' in self) {
+  const io = new IntersectionObserver(
+    (es) => {
+      for (const e of es) {
+        const v = e.target as HTMLVideoElement;
+        e.isIntersecting && canPlay() ? v.play().catch(() => {}) : v.pause();
+      }
+    },
+    { threshold: 0.35 },
+  );
+  for (const v of reels) io.observe(v);
+  reducedMotionQuery.onchange = () => {
+    if (!canPlay()) for (const v of reels) v.pause();
+  };
+}
 
 input.oninput = () => {
   s.query = input.value;
@@ -109,15 +139,12 @@ input.oninput = () => {
   render();
 };
 
-const menu = $<HTMLDetailsElement>('state-menu');
-// Clicking anywhere outside the State & Export popover closes it.
-document.onclick = (e) => {
+D.onclick = (e) => {
   const t = (e.target as Element).closest<HTMLElement>('[data-lens],[data-act]');
-  if (!menu.contains(e.target as Node)) menu.open = false;
   const act = t?.dataset.act;
   if (!t) return;
   if (act == 'export') {
-    const a = document.createElement('a');
+    const a = D.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' }));
     a.download = 'portfoliohub-state.json';
     a.click();
@@ -128,22 +155,22 @@ document.onclick = (e) => {
   if (act == 'reset') {
     s = fresh();
     try {
-      localStorage.removeItem(KEY);
+      LS.removeItem(KEY);
     } catch {
       // Storage blocked: the in-memory reset still applies.
     }
-    history.replaceState(null, '', location.pathname);
     notify('Demo reset.');
-    return render();
+    return vt(() => (render(), H.replaceState(null, '', location.pathname)));
   }
-  if (act) s.theme = isDark() ? 'light' : 'dark';
-  else {
-    e.preventDefault();
-    s.focus = t.dataset.lens!;
-    setUrl();
+  if (act == 'theme') {
+    s.theme = isDark() ? 'light' : 'dark';
+    save();
+    return vt(render);
   }
+  e.preventDefault();
+  s.focus = t.dataset.lens!;
   save();
-  render();
+  vt(() => (render(), setUrl()));
 };
 
 file.onchange = async () => {

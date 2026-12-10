@@ -14,8 +14,9 @@ format, 2025.10) and consumed by `src/styles.css` as CSS custom properties.
    browser frame with its real domain in the address bar.
 3. **One accent, no glow.** Institutional royal blue is the only brand hue. Emerald means
    "verified" and nothing else. No purple, no neon, no gradients behind text.
-4. **Matte surfaces behind reading copy.** `backdrop-filter` appears only on the sticky top bar and
-   the State and Export popover, and both fall back to solid surfaces under
+4. **Matte surfaces behind reading copy.** The sticky top bar is crisp opaque matte (`#FFFFFF`
+   light, `#08111A` dark with a 1px hairline border), so `backdrop-filter` appears only on the
+   unfolded LiquidGlass State and Export popover, which falls back to a solid surface under
    `prefers-reduced-transparency`.
 5. **Zero framework runtime.** Static HTML renders the full page with JavaScript disabled. One small
    module adds theme, lens, filter, and state tools under `script-src 'self'`.
@@ -68,8 +69,8 @@ devices only). `prefers-reduced-motion: reduce` removes every transition and smo
 
 ## Components
 
-* **Top bar** (64 px, sticky, glass): monogram and wordmark, anchors to Systems, Verification, and
-  Background, GitHub and Email buttons, State and Export popover, theme toggle.
+* **Top bar** (64 px, sticky, opaque matte): monogram and wordmark, anchors to Systems, Verification,
+  and Background, GitHub and Email buttons, LiquidGlass State and Export popover, theme toggle.
 * **Hero band** (58/42 split, stacked under 960 px): location pill, name, role, two line bio, three
   CTAs; right side is a 2x2 proof card with status dots and an SVG eval coverage chart.
 * **Lens bar**: segmented pills that rewrite `?for=` in place, a search field, and a live count.
