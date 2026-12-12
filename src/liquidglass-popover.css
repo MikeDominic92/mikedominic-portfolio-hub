@@ -391,7 +391,7 @@
   cursor: not-allowed;
 }
 
-.lg-studio-link {
+a.lg-item {
   justify-content: space-between;
   color: var(--accent, var(--lg-ink));
 }

@@ -37,6 +37,8 @@ def test_claims_are_internally_consistent(claims):
     assert [f["eval"] for f in claims["flagships"].values()] == ["56/56", "50/50", "60/60", "50/50", "30/30", "50/50"]
     assert claims["verification"]["seed"] == "20261207"
     assert claims["identity"]["email"] == "MDCheung92@gmail.com"
+    assert claims["consulting"]["url"] == "https://kopai.netlify.app/"
+    assert claims["consulting"]["label"] == "KOPAI Consulting"
 
 
 def test_baseline_metrics_are_exact(claims):
@@ -65,6 +67,22 @@ def test_index_html_data_claims_match(claims):
     assert n >= 40
 
 
+def test_consulting_url_drift_fails_each_surface(claims):
+    url = "https://different.example/"
+    changed = {**claims, "consulting": {**claims["consulting"], "url": url}}
+    html_errors, _ = vc.check_html(changed, ROOT / "index.html")
+    for errors in (html_errors, vc.check_readme(changed), vc.check_profile(changed)):
+        assert any("KOPAI" in error and url in error for error in errors), errors
+
+
+def test_one_incorrect_consulting_link_fails_parity(claims, tmp_path):
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    page = tmp_path / "index.html"
+    page.write_text(html.replace(claims["consulting"]["url"], "#wrong", 1), encoding="utf-8")
+    errors, _ = vc.check_html(claims, page)
+    assert len(errors) == 1 and "#wrong" in errors[0]
+
+
 def test_built_dist_matches_when_present(claims):
     dist = ROOT / "dist" / "index.html"
     if not dist.exists():
@@ -83,6 +101,7 @@ def test_readme_metrics_block_matches_claims_and_golden(claims):
     assert vc.check_readme(claims) == []
     block = vc.readme_block((ROOT / "README.md").read_text(encoding="utf-8"))
     golden = json.loads((ROOT / "golden" / "results.json").read_text(encoding="utf-8"))
+    assert golden["consulting_url"] == claims["consulting"]["url"]
     assert f"`{golden['eval_checks']['display']}`" in block
     assert f"`{golden['leak_rate']}`" in block
 
@@ -95,8 +114,12 @@ def test_profile_readme_parity(claims):
     assert vc.check_profile(claims) == []
 
 
-def test_readme_structure():
+def test_readme_structure(claims):
     text = (ROOT / "README.md").read_text(encoding="utf-8")
+    links = next(line for line in text.splitlines() if line.startswith("[Live site]"))
+    assert f"[KOPAI Consulting]({claims['consulting']['url']})" in links
+    for flagship in claims["flagships"].values():
+        assert f"| {flagship['name']} |" in text
     for heading in ("# Michael Hoang Portfolio Hub", "## 30-Second Browser Test", "## 3-Minute Local Verification", "## Engineering Decisions & Tradeoffs"):
         assert heading in text
     assert "> [!NOTE]" in text
@@ -144,9 +167,9 @@ def test_confidentiality_and_copy_hygiene():
 def test_confidentiality_rules_fire_on_bad_input(tmp_path):
     bad = tmp_path / "bad.md"
     bad.write_text(
-        "We leverage seamless AI " + chr(0x2014) + " see linked" + "in.com/x\n"
-        "Call 215-555" + "-0134 for the backup plan, Rank #1 Tier 2\n"
-        "key AKIA" + "ABCDEFGHIJKLMNOP and a - b\n"
+        "We lev" + "erage seam" + "less AI " + chr(0x2014) + " see linked" + "in.com/x\n"
+        "Call 215-555" + "-0134 for the back" + "up plan, Ra" + "nk #1 Ti" + "er 2\n"
+        "key AKIA" + "ABCDEFGHIJKLMNOP and a " + "- b\n"
         "mail someone" + "@corp-mail.com about " + "cl" + "eo\n",
         encoding="utf-8",
     )

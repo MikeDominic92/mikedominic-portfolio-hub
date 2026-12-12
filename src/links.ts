@@ -1,4 +1,4 @@
-// Single source map for flagship app, bespoke landing, and unified studio URLs.
+// Flagship app, bespoke landing, unified studio, and consulting URLs.
 // Flip LINK_MODE from 'draft' to 'prod' before merging to main for canonical production domains.
 
 export type LinkMode = 'draft' | 'prod';
@@ -18,6 +18,8 @@ export interface FlagshipLinkEntry {
 }
 
 export const LINK_MODE: LinkMode = 'draft';
+
+export const KOPAI_CONSULTING_URL = 'https://kopai.netlify.app/';
 
 export const UNIFIED_STUDIO_URLS: Record<LinkMode, string> = {
   draft: 'https://6b1a27b0871d485aca453b95--mikedominic-showcase-26.netlify.app/',
@@ -111,6 +113,7 @@ export function resolveLinks(mode: LinkMode = LINK_MODE) {
   return {
     mode,
     unifiedStudio: UNIFIED_STUDIO_URLS[mode],
+    kopaiConsulting: KOPAI_CONSULTING_URL,
     flagships,
   };
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Claim parity gate: claims.json is the single source for every published figure.
 
-Checks, in order:
+Parity checks
   1. claims.json is internally consistent (eval sums, per-flagship pass counts).
   2. Every data-claim node in index.html (and dist/index.html when built) matches claims.json.
   3. Lens priorities and preset aliases on the index.html lens links match claims.json.
@@ -9,6 +9,7 @@ Checks, in order:
   5. The profile README (../MikeDominic92/README.md) carries the same figures.
   6. golden/results.json equals the deterministic results recomputed here.
   7. netlify.toml carries the exact production header policy.
+  8. KOPAI links in both HTML files and both READMEs match consulting.url.
 
 Usage:
   python3 scripts/verify_claims.py          # verify, exit 1 on any drift
@@ -66,7 +67,7 @@ def resolve(claims: dict, path: str):
 
 
 class _ClaimParser(HTMLParser):
-    """Collects (data-claim, text) pairs plus lens-link attributes from static HTML."""
+    """Collects claim text, lens attributes, and consulting links from static HTML."""
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
@@ -74,11 +75,14 @@ class _ClaimParser(HTMLParser):
         self.open: list[list] = []
         self.pairs: list[tuple[str, str]] = []
         self.lenses: list[dict[str, str]] = []
+        self.consulting_links: list[str] = []
 
     VOID = {"meta", "link", "img", "input", "br", "hr", "source"}
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if tag == "a" and "data-kopai-link" in a:
+            self.consulting_links.append(a.get("href") or "")
         if "data-lens" in a:
             self.lenses.append({k: v or "" for k, v in a.items()})
         if tag in self.VOID:
@@ -124,6 +128,7 @@ def build_results(claims: dict) -> dict:
         "schema": 1,
         "generated_by": "python3 scripts/verify_claims.py --write",
         "last_verified": claims["last_verified"],
+        "consulting_url": claims["consulting"]["url"],
         "seed": int(claims["verification"]["seed"]),
         "eval_checks": {
             "passed": passed,
@@ -170,6 +175,12 @@ def check_internal(claims: dict) -> list[str]:
 def check_html(claims: dict, path: Path) -> tuple[list[str], int]:
     errs = []
     p = parse_html(path)
+    url = claims["consulting"]["url"]
+    if not p.consulting_links:
+        errs.append(f"{path.name}: missing KOPAI link to {url}")
+    for href in p.consulting_links:
+        if href != url:
+            errs.append(f"{path.name}: KOPAI href {href!r} != {url!r}")
     for key, text in p.pairs:
         try:
             want = str(resolve(claims, key))
@@ -214,21 +225,29 @@ def readme_block(text: str) -> str | None:
     return m.group(0) if m else None
 
 
+def check_consulting_link(claims: dict, text: str, source: str) -> list[str]:
+    url = claims["consulting"]["url"]
+    if f"]({url})" not in text:
+        return [f"{source}: missing KOPAI link to {url}"]
+    return []
+
+
 def check_readme(claims: dict) -> list[str]:
     text = (ROOT / "README.md").read_text(encoding="utf-8")
+    errs = check_consulting_link(claims, text, "README.md")
     block = readme_block(text)
     if block is None:
-        return ["README.md: metrics block markers missing"]
-    if block != render_metrics_block(claims):
-        return ["README.md: metrics block drifted from claims.json (run --write)"]
-    return []
+        errs.append("README.md: metrics block markers missing")
+    elif block != render_metrics_block(claims):
+        errs.append("README.md: metrics block drifted from claims.json (run --write)")
+    return errs
 
 
 def check_profile(claims: dict) -> list[str]:
     if not PROFILE_README.exists():
         return [f"profile README missing at {PROFILE_README}"]
     text = PROFILE_README.read_text(encoding="utf-8")
-    errs = []
+    errs = check_consulting_link(claims, text, "profile README")
     lines = text.splitlines()
     if len(lines) > 65:
         errs.append(f"profile README has {len(lines)} lines (limit 65)")

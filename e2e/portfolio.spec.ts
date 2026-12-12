@@ -28,6 +28,17 @@ const PILL: Record<string, string> = {
 };
 const SLUGS = Object.keys(byId);
 
+async function checkConsultingLink(page: Page, container: string, mobile = false) {
+  const link = page.locator(container).getByRole('link', { name: 'KOPAI Consulting', exact: true });
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute('href', claims.consulting.url);
+  if (mobile) {
+    const box = await link.boundingBox();
+    expect(box?.width, `${container} KOPAI tap width`).toBeGreaterThanOrEqual(44);
+    expect(box?.height, `${container} KOPAI tap height`).toBeGreaterThanOrEqual(44);
+  }
+}
+
 // qa-report.json is merged after every record so a worker restart never loses earlier results.
 function record(section: string, key: string, value: unknown): void {
   const data = existsSync(REPORT) ? JSON.parse(readFileSync(REPORT, 'utf8')) : { generated: 'playwright e2e', sections: {} };
@@ -119,11 +130,16 @@ test.describe('zero-JS first paint', () => {
     expect(await claimParity(page)).toEqual([]);
     for (const k of ['csat_sla', 'zero_edit', 'eval_lab'])
       await expect(page.locator(`[data-claim="baseline.${k}.value"]`)).toBeVisible();
-    await expect(page.locator('.hero-ctas a')).toHaveText(['Explore 6 Live Systems', 'GitHub Profile', 'Email Michael']);
-    await expect(page.locator('.topnav a')).toHaveText(['Systems', 'Verification', 'Background']);
+    await expect(page.locator('.hero-ctas a')).toHaveText([
+      'Explore 6 Live Systems', 'KOPAI Consulting \u2197', 'GitHub Profile', 'Email Michael',
+    ]);
+    await expect(page.locator('.topnav a')).toHaveText(['Systems', 'Verification', 'Background', 'KOPAI \u2197']);
+    await checkConsultingLink(page, '.hero-ctas');
+    await checkConsultingLink(page, '.topnav');
     await expect(page.locator('a[href="https://github.com/MikeDominic92"]').first()).toBeVisible();
     await expect(page.locator('a[href="mailto:MDCheung92@gmail.com"]').first()).toBeVisible();
     const resolvedLinks = resolveLinks();
+    expect(resolvedLinks.kopaiConsulting).toBe(claims.consulting.url);
     for (const [slug, f] of Object.entries(byId) as [FlagshipSlug, Flagship][]) {
       const row = page.locator('#project-list > li', { has: page.locator('.project-title', { hasText: f.name }) });
       const links = resolvedLinks.flagships[slug];
@@ -154,11 +170,12 @@ test.describe('zero-JS first paint', () => {
     record('zero_js', 'first_paint', { titles: DEFAULT_ORDER.length, data_claim_parity: 'pass', overflow: o });
   });
 
-  test('zero-JS mobile layout holds at 360x800', async ({ browser }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 360, height: 800 } });
+  test('zero-JS mobile layout holds at 360x740', async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
     const problems = guard(page);
     await page.goto('/');
+    await checkConsultingLink(page, '.hero-ctas', true);
     expect(await visibleTitles(page)).toEqual(DEFAULT_ORDER);
     const o = await overflow(page);
     expect(o.scrollWidth).toBeLessThanOrEqual(o.innerWidth);
@@ -255,22 +272,34 @@ test.describe('focus lenses', () => {
 
 const VIEWPORTS = [
   { name: '320x728', width: 320, height: 728, mobile: true },
-  { name: '360x800', width: 360, height: 800, mobile: true },
+  { name: '360x740', width: 360, height: 740, mobile: true },
+  { name: '375x812', width: 375, height: 812, mobile: true },
   { name: '390x844', width: 390, height: 844, mobile: true },
-  { name: '768x1024', width: 768, height: 1024, mobile: false },
+  { name: '430x932', width: 430, height: 932, mobile: true },
+  { name: '768x1024', width: 768, height: 1024, mobile: true },
+  { name: '1024x768', width: 1024, height: 768, mobile: false },
   { name: '1440x900', width: 1440, height: 900, mobile: false },
+  { name: '1920x1080', width: 1920, height: 1080, mobile: false },
 ];
 
 test.describe('visual, layout, and accessibility matrix', () => {
   for (const vp of VIEWPORTS) {
     for (const scheme of ['light', 'dark'] as const) {
       test(`${vp.name} ${scheme}`, async ({ browser }) => {
-        const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, colorScheme: scheme });
+        const ctx = await browser.newContext({
+          viewport: { width: vp.width, height: vp.height },
+          isMobile: vp.mobile,
+          hasTouch: vp.mobile,
+          colorScheme: scheme,
+        });
         const page = await ctx.newPage();
         const problems = guard(page);
         await page.goto('/');
         await page.evaluate(() => document.fonts.ready);
         await page.waitForLoadState('networkidle');
+        await checkConsultingLink(page, '.hero-ctas', vp.mobile);
+        await checkConsultingLink(page, '.colophon', vp.mobile);
+        if (!vp.mobile) await checkConsultingLink(page, '.topnav');
 
         const o = await overflow(page);
         expect(o.scrollWidth, 'horizontal overflow').toBeLessThanOrEqual(o.innerWidth);
@@ -422,8 +451,10 @@ test.describe('visual, layout, and accessibility matrix', () => {
     await expect(page.locator('img.diagram-dark')).toBeVisible();
     await expect(page.locator('img.diagram-light')).toBeHidden();
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe('rgb(8, 12, 20)');
+    // The header background switches immediately while link colors are still changing.
+    await page.waitForFunction(() => !document.getAnimations().some((animation) => animation.playState === 'running'));
     const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
-    expect(axe.violations.map((v) => v.id)).toEqual([]);
+    expect(axe.violations.map((v) => [v.id, v.nodes.map((node) => node.target)])).toEqual([]);
     // Explicit light wins over an OS dark preference too.
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.locator('#theme-btn').click();
@@ -500,7 +531,10 @@ test.describe('persistence, reset, export, and import', () => {
     const problems = guard(page);
     await page.goto('/');
     await page.locator('#theme-btn').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.locator('.lenses a[data-lens="grc"]').click();
+    // The view transition commits the lens URL after the click handler returns.
+    await expect(page).toHaveURL(/\?for=grc$/);
     await page.locator('#system-filter').fill('OSCAL');
     await page.reload();
 
@@ -544,6 +578,7 @@ test.describe('persistence, reset, export, and import', () => {
     await expect(page.locator('#state-btn')).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('#state-btn')).toHaveAttribute('data-glass-morphing', 'true');
     await expect(page.locator('#state-popover .lg-studio-link')).toHaveAttribute('href', resolveLinks().unifiedStudio);
+    await expect(page.locator('#state-popover [data-kopai-link]')).toHaveAttribute('href', claims.consulting.url);
     const [download] = await Promise.all([
       page.waitForEvent('download'),
       page.locator('.menu-panel [data-act="export"]').click(),

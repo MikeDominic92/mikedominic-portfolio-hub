@@ -1,12 +1,12 @@
 # Michael Hoang Portfolio Hub
 
-One static page indexes six browser-standalone flagship systems, and every figure on it is checked against `claims.json` before a build can ship (`296/296` eval checks, `0` sourcemaps, under 3 KB of optional JavaScript).
+Explore six flagship systems in your browser. Each one isolates a different engineering bottleneck. CI checks the published figures against `claims.json`, including the `296/296` eval total.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/MikeDominic92/mikedominic-portfolio-hub/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/MikeDominic92/mikedominic-portfolio-hub/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1B45B8?style=flat-square)](./LICENSE)
 [![Eval parity](https://img.shields.io/badge/eval%20parity-296%2F296-1B45B8?style=flat-square)](./golden/results.json)
 
-[Live site](https://mikedominic-portfolio-26.netlify.app) · [30-Second Browser Test](#30-second-browser-test) · [3-Minute Local Verification](#3-minute-local-verification) · [Architecture](./docs/ARCHITECTURE.md) · [Decisions](./docs/DECISIONS.md)
+[Live site](https://mikedominic-portfolio-26.netlify.app) · [KOPAI Consulting](https://kopai.netlify.app/) · [30-Second Browser Test](#30-second-browser-test) · [3-Minute Local Verification](#3-minute-local-verification) · [Architecture](./docs/ARCHITECTURE.md) · [Decisions](./docs/DECISIONS.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/arch-dark.png">
@@ -16,6 +16,19 @@ One static page indexes six browser-standalone flagship systems, and every figur
 > [!NOTE]
 > Scope: this repository is the index page only. It holds no backend, no analytics, and no customer data. Each flagship it links to keeps its own engine, synthetic data (seed `20261207`), and eval suite in its own repository. The page makes zero external network requests (`connect-src 'self'`), and theme, lens, and filter choices stay in this browser profile until you press Reset Demo.
 
+## Root cause analysis (RCA)
+
+Replay the request, find the first unexpected result, then write a test that fails if the fault returns.
+
+| Flagship | Bottleneck it isolates |
+|---|---|
+| ResolveGraph | SQL joins that duplicate rows, NULL values that hide matches, and conflicting support guidance |
+| OnboardBridge | Expired SAML signing certificates, SCIM sync drift, and webhook signature mismatches |
+| AegisJIT | Standing wildcard grants in AWS IAM and conflicting Okta permissions |
+| GuardFlow | Personal and compensation data that would enter an AI prompt |
+| VendorAuditAI | Vendor control claims without supporting quotes and injected instructions in evidence |
+| GatewayPulse | Stalls before the first streamed token and latency spikes during HTTP 429 responses |
+
 ## 30-Second Browser Test
 
 1. Open [mikedominic-portfolio-26.netlify.app](https://mikedominic-portfolio-26.netlify.app) and type `SAML` into the Filter box under Flagship Systems. Only OnboardBridge stays listed, and the status line reads `Showing 1 of 6 systems`. Type `<script>x</script>` and an inline notice explains that nothing matched; no script runs.
@@ -24,26 +37,17 @@ One static page indexes six browser-standalone flagship systems, and every figur
 
 ## 3-Minute Local Verification
 
-Requires Node 24, Python 3.12, and [uv](https://docs.astral.sh/uv/).
+Use Node 24, Python 3.12, and [uv](https://docs.astral.sh/uv/). The parity check reads the profile README from a sibling checkout.
 
 ```bash
+test -f MikeDominic92/README.md || git clone --depth 1 https://github.com/MikeDominic92/MikeDominic92.git
 git clone https://github.com/MikeDominic92/mikedominic-portfolio-hub.git && cd mikedominic-portfolio-hub
 make verify    # npm ci, uv sync --locked, typecheck, build, budget, parity, hygiene, pytest, Playwright
 ```
 
-Expected tail of the output:
+A successful run ends with `make verify: all gates passed`. Playwright checks nine viewport sizes in light and dark modes, including mobile tap targets and axe WCAG 2.2 AA rules.
 
-```text
-dist budget: 10 files, 0 .map, JS 2982 B of 3072 B (assets/index-<hash>.js)
-claims parity: 296/296 eval checks, 51 data-claim nodes (dist 51), 8 README metric rows, 6 profile rows
-confidentiality: 55 files across both repos (dist/ included), 0 findings
-confidentiality: max README Jaccard 0.0302 (limit 0.35)
-18 passed in 0.21s
-23 passed (21.4s)
-make verify: all gates passed
-```
-
-`make verify` fails closed on any drift. The table below is generated from `claims.json` by `python3 scripts/verify_claims.py --write`, and CI rejects a pull request if it differs by a single byte from `golden/results.json` or from the `data-claim` text in `index.html`.
+Run `python3 scripts/verify_claims.py --write` to regenerate the table below and `golden/results.json` from `claims.json`. CI checks both outputs, the source and compiled HTML, and the profile README. It also checks that the KOPAI links in both pages and both READMEs point to the same URL.
 
 <!-- metrics:start -->
 | Metric | Value | Source |
@@ -86,7 +90,7 @@ The full log, including the theme flash tradeoff that strict `script-src 'self'`
 | `claims.json` | Every published figure, link, and lens order |
 | `golden/results.json` | Deterministic parity output checked by pytest |
 | `scripts/` | Diagram renderer, dist budget, claim parity, confidentiality scan |
-| `e2e/portfolio.spec.ts` | Zero-JS paint, lenses, 360/390/1440 Light and Dark, axe, fuzz, persistence |
+| `e2e/portfolio.spec.ts` | Zero-JS paint, lenses, nine viewports in light and dark modes, axe, fuzz, persistence |
 | `docs/TARGETS.md` | Neutral competency to lens mapping for `?for=` and `?profile=` |
 
 Contact: [MDCheung92@gmail.com](mailto:MDCheung92@gmail.com) · [GitHub](https://github.com/MikeDominic92) · MIT License

@@ -10,6 +10,12 @@
     "mailto": "mailto:MDCheung92@gmail.com",
     "portfolio": "https://mikedominic-portfolio-26.netlify.app"
   },
+  "consulting": {
+    "name": "King of Prussia AI (KOPAI)",
+    "url": "https://kopai.netlify.app/",
+    "label": "KOPAI Consulting",
+    "summary": "Direct 1-to-1 principal AI engineering, security architecture, and GRC readiness practice."
+  },
   "baseline": {
     "csat_sla": {
       "value": "99% CSAT / 100% SLA",

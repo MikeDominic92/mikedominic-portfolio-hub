@@ -28,6 +28,10 @@ function flagshipLinksPlugin(): Plugin {
       /(<a\b[^>]*\bhref=")[^"]+("[^>]*\bdata-studio-link="true")/g,
       `$1${resolved.unifiedStudio}$2`,
     );
+    out = out.replace(
+      /(<a\b[^>]*\bhref=")[^"]+("[^>]*\bdata-kopai-link="true")/g,
+      `$1${resolved.kopaiConsulting}$2`,
+    );
     for (const slug of Object.keys(resolved.flagships) as FlagshipSlug[]) {
       const entry = resolved.flagships[slug];
       out = out.replace(
