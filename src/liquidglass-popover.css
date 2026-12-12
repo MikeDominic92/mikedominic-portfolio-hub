@@ -55,42 +55,42 @@
   --lg-blur: 20px;
   --lg-saturate: 165%;
 
-  --lg-bg: rgba(252, 251, 248, 0.8);
+  --lg-bg: rgba(250, 249, 246, 0.88);
   --lg-bg-solid: #ffffff;
-  --lg-ink: #0f172a;
-  --lg-muted: #475569;
-  --lg-border: rgba(15, 23, 42, 0.13);
-  --lg-border-solid: #cbd5e1;
+  --lg-ink: #141413;
+  --lg-muted: #57554f;
+  --lg-border: rgba(20, 20, 19, 0.14);
+  --lg-border-solid: #c9c3b8;
   --lg-rim-top: rgba(255, 255, 255, 0.94);
-  --lg-rim-bottom: rgba(15, 23, 42, 0.06);
-  --lg-item-bg: rgba(15, 23, 42, 0.045);
-  --lg-item-hover: rgba(15, 23, 42, 0.09);
-  --lg-item-active: rgba(15, 23, 42, 0.13);
-  --lg-divider: rgba(15, 23, 42, 0.1);
+  --lg-rim-bottom: rgba(20, 20, 19, 0.06);
+  --lg-item-bg: rgba(20, 20, 19, 0.045);
+  --lg-item-hover: rgba(20, 20, 19, 0.09);
+  --lg-item-active: rgba(20, 20, 19, 0.13);
+  --lg-divider: rgba(20, 20, 19, 0.1);
   --lg-focus-ring: #1b45b8;
   --lg-shadow:
-    0 18px 42px -14px rgba(15, 23, 42, 0.22),
-    0 6px 16px -6px rgba(15, 23, 42, 0.12);
+    0 18px 42px -14px rgba(20, 20, 19, 0.2),
+    0 6px 16px -6px rgba(20, 20, 19, 0.12);
   --lg-shadow-solid:
-    0 14px 32px -12px rgba(15, 23, 42, 0.2),
-    0 4px 10px -4px rgba(15, 23, 42, 0.12);
+    0 14px 32px -12px rgba(20, 20, 19, 0.2),
+    0 4px 10px -4px rgba(20, 20, 19, 0.12);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not(.light) {
-    --lg-bg: rgba(17, 22, 31, 0.90);
-    --lg-bg-solid: #0f1624;
-    --lg-ink: #f4f7fa;
-    --lg-muted: #94a3b8;
+    --lg-bg: rgba(20, 20, 22, 0.92);
+    --lg-bg-solid: #141416;
+    --lg-ink: #f4f3ef;
+    --lg-muted: #a3a29c;
     --lg-border: rgba(255, 255, 255, 0.13);
-    --lg-border-solid: #2d3748;
-    --lg-rim-top: rgba(255, 255, 255, 0.22);
+    --lg-border-solid: #2f2f34;
+    --lg-rim-top: rgba(255, 255, 255, 0.18);
     --lg-rim-bottom: rgba(0, 0, 0, 0.45);
     --lg-item-bg: rgba(255, 255, 255, 0.06);
     --lg-item-hover: rgba(255, 255, 255, 0.12);
     --lg-item-active: rgba(255, 255, 255, 0.17);
     --lg-divider: rgba(255, 255, 255, 0.11);
-    --lg-focus-ring: #60a5fa;
+    --lg-focus-ring: #3b82f6;
     --lg-shadow:
       0 22px 48px -12px rgba(0, 0, 0, 0.58),
       0 8px 20px -6px rgba(0, 0, 0, 0.42);
@@ -103,19 +103,19 @@
 :root[data-theme="dark"],
 .dark,
 [data-lg-theme="dark"] {
-  --lg-bg: rgba(17, 22, 31, 0.90);
-  --lg-bg-solid: #0f1624;
-  --lg-ink: #f4f7fa;
-  --lg-muted: #94a3b8;
+  --lg-bg: rgba(20, 20, 22, 0.92);
+  --lg-bg-solid: #141416;
+  --lg-ink: #f4f3ef;
+  --lg-muted: #a3a29c;
   --lg-border: rgba(255, 255, 255, 0.13);
-  --lg-border-solid: #2d3748;
-  --lg-rim-top: rgba(255, 255, 255, 0.22);
+  --lg-border-solid: #2f2f34;
+  --lg-rim-top: rgba(255, 255, 255, 0.18);
   --lg-rim-bottom: rgba(0, 0, 0, 0.45);
   --lg-item-bg: rgba(255, 255, 255, 0.06);
   --lg-item-hover: rgba(255, 255, 255, 0.12);
   --lg-item-active: rgba(255, 255, 255, 0.17);
   --lg-divider: rgba(255, 255, 255, 0.11);
-  --lg-focus-ring: #60a5fa;
+  --lg-focus-ring: #3b82f6;
   --lg-shadow:
     0 22px 48px -12px rgba(0, 0, 0, 0.58),
     0 8px 20px -6px rgba(0, 0, 0, 0.42);
@@ -127,25 +127,25 @@
 :root[data-theme="light"],
 .light,
 [data-lg-theme="light"] {
-  --lg-bg: rgba(252, 251, 248, 0.8);
+  --lg-bg: rgba(250, 249, 246, 0.88);
   --lg-bg-solid: #ffffff;
-  --lg-ink: #0f172a;
-  --lg-muted: #475569;
-  --lg-border: rgba(15, 23, 42, 0.13);
-  --lg-border-solid: #cbd5e1;
+  --lg-ink: #141413;
+  --lg-muted: #57554f;
+  --lg-border: rgba(20, 20, 19, 0.14);
+  --lg-border-solid: #c9c3b8;
   --lg-rim-top: rgba(255, 255, 255, 0.94);
-  --lg-rim-bottom: rgba(15, 23, 42, 0.06);
-  --lg-item-bg: rgba(15, 23, 42, 0.045);
-  --lg-item-hover: rgba(15, 23, 42, 0.09);
-  --lg-item-active: rgba(15, 23, 42, 0.13);
-  --lg-divider: rgba(15, 23, 42, 0.1);
+  --lg-rim-bottom: rgba(20, 20, 19, 0.06);
+  --lg-item-bg: rgba(20, 20, 19, 0.045);
+  --lg-item-hover: rgba(20, 20, 19, 0.09);
+  --lg-item-active: rgba(20, 20, 19, 0.13);
+  --lg-divider: rgba(20, 20, 19, 0.1);
   --lg-focus-ring: #1b45b8;
   --lg-shadow:
-    0 18px 42px -14px rgba(15, 23, 42, 0.22),
-    0 6px 16px -6px rgba(15, 23, 42, 0.12);
+    0 18px 42px -14px rgba(20, 20, 19, 0.2),
+    0 6px 16px -6px rgba(20, 20, 19, 0.12);
   --lg-shadow-solid:
-    0 14px 32px -12px rgba(15, 23, 42, 0.2),
-    0 4px 10px -4px rgba(15, 23, 42, 0.12);
+    0 14px 32px -12px rgba(20, 20, 19, 0.2),
+    0 4px 10px -4px rgba(20, 20, 19, 0.12);
 }
 
 /* Trigger wrapper stays stationary so mobile touch hitboxes never drift */
@@ -393,7 +393,7 @@
 
 a.lg-item {
   justify-content: space-between;
-  color: var(--accent, var(--lg-ink));
+  color: var(--accent-ink, var(--accent, var(--lg-ink)));
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

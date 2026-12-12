@@ -1,88 +1,66 @@
-# Portfolio Hub Design System
+# Portfolio Hub Design System (Prototype B: Swiss Engineering Dossier)
 
-An executive engineering showcase for six live flagship systems. The page reads like a product
-site, not a resume: real app screenshots in browser frames, verified figures set in mono, and one
-accent hue. Every value below is mirrored in `tokens.json` (W3C Design Tokens Community Group
-format, 2025.10) and consumed by `src/styles.css` as CSS custom properties.
+A high-precision Swiss engineering dossier for six live flagship systems. Prototype B pairs tight architectural showcase grids and a live `Grid | Rows` layout switcher with a crisp three-column typographic proof directory, built in Warm Paper, True Charcoal, and Institutional Cobalt. Every token mirrors `tokens.json` (W3C Design Tokens Community Group format, 2025.10) and drives `src/styles.css` via CSS custom properties.
+
+## 10x Structural Choice
+
+The obvious 1x baseline stacked rounded SaaS cards without spatial density or view switching. Prototype B structures the entire page as an architectural Swiss dossier: an asymmetric hairline-ruled header split, a three-column tight showcase grid (`3x2`) with a zero-JS `Grid | Rows` toggle that switches the index into a three-column typographic proof table, and hairline-ruled proof directories for credentials and architectural decisions.
 
 ## Principles
 
-1. **Proof before prose.** The first screen shows four verified figures and a live bar chart of
-   eval coverage. Each figure carries a `data-claim` key, and `scripts/verify_claims.py` fails CI if
-   any figure drifts from `claims.json`.
-2. **Show the product.** Every flagship card leads with a 1440x900 screenshot of the live app in a
-   browser frame with its real domain in the address bar.
-3. **One accent, no glow.** Institutional royal blue is the only brand hue. Emerald means
-   "verified" and nothing else. No purple, no neon, no gradients behind text.
-4. **Matte surfaces behind reading copy.** The sticky top bar is crisp opaque matte (`#FFFFFF`
-   light, `#08111A` dark with a 1px hairline border), so `backdrop-filter` appears only on the
-   unfolded LiquidGlass State and Export popover, which falls back to a solid surface under
-   `prefers-reduced-transparency`.
-5. **Zero framework runtime.** Static HTML renders the full page with JavaScript disabled. One small
-   module adds theme, lens, filter, and state tools under `script-src 'self'`.
+1. **Architectural dossier grid.** Tight 4 to 8 px Swiss corners, crisp 1 px hairline borders, and tabular monospace index numerals organize identity, telemetry, and live systems without rounded bubble clutter.
+2. **Instant Grid and Rows inspection.** Readers toggle between a dense 3-column visual Showcase Grid and a Locomotive-style 3-column Typographic Proof Index using native CSS `:has()` radio switching with zero added JavaScript bytes and full 44x44 px touch targets.
+3. **Proof before prose, clean hero disclosure.** Verified figures (`99% CSAT / 100% SLA`, `47% zero-edit rate`, `296/296` passing evals, `0.00%` PII and secret leak, and all six flagship eval bars) sit inside an architectural Telemetry Spec Sheet beside the two-CTA hero (`Explore 6 Live Systems` and `KOPAI Consulting`). Synthetic seed provenance (`20261207`) lives inside the Verification Ledger table.
+4. **Warm Paper, True Charcoal, Institutional Cobalt.** Zero synthetic navy (`#080C14`, `#0F1624`, `#60A5FA`, `#F6F8FC`). Day mode uses Warm Paper (`#FAF9F6`) with `#FFFFFF` surfaces and `#1B45B8` cobalt. Night mode uses True Charcoal (`#0B0B0C`) with `#141416` surfaces and `#3B82F6` cobalt. Emerald (`#047857` / `#34D399`) denotes verified eval state beside text labels.
+5. **Matte reading layers, single optical blur.** The 64 px sticky topbar, spec sheet, grid tiles, typographic directories, and colophon stay crisp opaque matte (`0` backdrop blur). `backdrop-filter` applies strictly to the unfolded LiquidGlass State and Export popover.
+6. **Zero framework runtime.** Static HTML renders completely with JavaScript disabled; the optional enhancement script stays under 3 KB gzipped under `script-src 'self'`.
 
 ## Color
 
-| Role | Light | Dark | Use |
+| Role | Light (Day) | Dark (Night) | Use |
 |---|---|---|---|
-| `canvas` | `#F6F8FC` | `#080C14` | Page background |
-| `surface` | `#FFFFFF` | `#0F1624` | Cards, hero proof card, ledger |
-| `surface-sunken` | `#EEF2F8` | `#0B111C` | Browser chrome, code block, input |
-| `border` | `#E2E8F0` | `rgba(148,163,184,0.16)` | Every 1px hairline |
-| `border-strong` | `#CBD5E1` | `rgba(148,163,184,0.28)` | Hover and focus outlines on cards |
-| `ink` | `#0B1220` | `#E6EDF7` | Headlines and body |
-| `ink-muted` | `#475569` | `#9AA8BC` | Secondary copy (7:1 or better on both surfaces) |
-| `accent` | `#1B45B8` | `#60A5FA` | Primary buttons, active lens, links, chart bars |
-| `accent-soft` | `#E8EEFB` | `rgba(96,165,250,0.12)` | Active pill fill, eyebrow pills |
-| `on-accent` | `#FFFFFF` | `#06101F` | Text on primary buttons |
-| `verified` | `#047857` | `#34D399` | Status dots and eval badges, always beside a text label |
-
-Dark mode is selected, not inverted: each dark value is its own step checked against `#0F1624`.
-Themes resolve through CSS `light-dark()` and `color-scheme`, so the OS preference applies with
-zero JavaScript and the manual toggle only flips `color-scheme` on `<html>`.
+| `canvas` | `#FAF9F6` | `#0B0B0C` | Page background |
+| `surface` | `#FFFFFF` | `#141416` | Dossier spec sheet, grid tiles, ledger |
+| `surface-sunken` | `#F2EFE9` | `#1B1B1E` | Browser chrome, code block, filter input |
+| `topbar-bg` | `#FAF9F6` | `#0B0B0C` | 64 px opaque sticky header |
+| `border` | `#E5E1D8` | `rgba(255,255,255,0.12)` | Architectural 1 px hairline rules |
+| `border-strong` | `#C9C3B8` | `rgba(255,255,255,0.24)` | Hover and focus boundaries |
+| `ink` | `#141413` | `#F4F3EF` | Headlines and primary body |
+| `ink-muted` | `#57554F` | `#A3A29C` | Secondary labels and metadata |
+| `accent` | `#1B45B8` | `#3B82F6` | Primary CTAs, focus rings, step numerals |
+| `accent-ink` | `#1B45B8` | `#7EB2FF` | Cobalt text on soft tinted pills |
+| `accent-soft` | `#EBF0FC` | `rgba(59,130,246,0.14)` | Domain pills and active lens backgrounds |
+| `on-accent` | `#FFFFFF` | `#09090B` | Text on primary accent buttons |
+| `verified` | `#047857` | `#34D399` | Status dots and eval pass indicators |
 
 ## Type
 
 | Family | Package | Roles |
 |---|---|---|
-| Libre Baskerville 400/700 | `@fontsource/libre-baskerville` | Hero name, section titles, flagship titles |
-| Manrope Variable | `@fontsource-variable/manrope` | Body, navigation, buttons, filter controls |
-| Geist Mono Variable | `@fontsource-variable/geist-mono` | Figures, eval fractions, seeds, domains, tech tags (`tabular-nums`) |
-
-All three are self-hosted, latin subset only. No other family loads on this page.
-
-Scale (rem): 0.75 caption, 0.8125 mono tag, 0.9375 UI, 1 body, 1.125 lead, 1.5 card title,
-2 section title, clamp(2.5, 6vw, 4) hero name.
+| Libre Baskerville 400/700 | `@fontsource/libre-baskerville` | Hero name, section headings, flagship titles |
+| Manrope Variable | `@fontsource-variable/manrope` | Body, navigation, buttons, directory copy |
+| Geist Mono Variable | `@fontsource-variable/geist-mono` | Numerals, eval counts, domains, tech chips (`tabular-nums`) |
 
 ## Space, radius, elevation
 
 * Spacing steps: 4, 8, 12, 16, 24, 32, 48, 64, 96 px.
-* Radius: 6 px controls and tags, 10 px browser frames, 14 px cards, 999 px pills.
-* Light elevation: `0 1px 2px` plus `0 8px 24px` slate shadows at 4 to 8 percent opacity.
-* Dark elevation: `inset 0 1px 0 rgba(255,255,255,0.05)` rim highlight plus a deep black drop.
+* Radius: 4 px controls, tags, and segmented toggles; 6 px browser frames; 8 px architectural tiles (non-zero across every control and frame).
+* Light elevation: `0 1px 2px rgba(20,20,19,0.05)` tight paper edge.
+* Dark elevation: `inset 0 1px 0 rgba(255,255,255,0.06)` rim highlight plus charcoal shadow.
 * Layout: `max-width: 1240px`, 24 px gutters (16 px under 480 px).
 
 ## Motion
 
-150 to 220 ms `ease-out` on color, border, shadow, and the screenshot zoom (`scale: 1.015`, hover
-devices only). `prefers-reduced-motion: reduce` removes every transition and smooth scroll.
+150 to 220 ms `cubic-bezier(0.23, 1, 0.32, 1)` on hover elevation, border accent, and screenshot zoom (`scale: 1.015`, pointer hover only). `prefers-reduced-motion: reduce` removes motion and smooth scroll.
 
 ## Components
 
-* **Top bar** (64 px, sticky, opaque matte): monogram and wordmark, anchors to Systems, Verification,
-  and Background, GitHub and Email buttons, LiquidGlass State and Export popover, theme toggle.
-* **Hero band** (58/42 split, stacked under 960 px): location pill, name, role, two line bio, three
-  CTAs; right side is a 2x2 proof card with status dots and an SVG eval coverage chart.
-* **Lens bar**: segmented pills that rewrite `?for=` in place, a search field, and a live count.
-* **Flagship card**: browser frame screenshot, category pill, number, title, domain, summary, tech
-  tags, eval badge, proof line, Launch Live App primary button, GitHub Code, Architecture, and a
-  30 second test pill.
-* **Verification band**: light and dark systems diagram beside the verification ledger, then the
-  reproduce command.
-* **Background**: certification groups as cards, education, and three engineering decisions.
+* **Top bar** (64 px, sticky, opaque matte): `MH` monogram and wordmark, Systems, Verification, Background, KOPAI, GitHub, Email, LiquidGlass State and Export popover, theme toggle.
+* **Swiss Hero Dossier** (58/42 hairline split): Location pill, `Michael Hoang`, role line, RCA thesis, two CTAs, inline 3-step RCA protocol strip; paired with right-hand Telemetry Spec Sheet (`296/296` focal readout, 2x2 KPIs, 6-bar eval matrix).
+* **Index Toolbar**: Lens filter tabs, search input, and native `Grid | Rows` view toggle (`44x44 px` touch targets).
+* **Showcase Grid & Typographic Rows**: `3x2` architectural showcase tiles (default) or `3-column` horizontal proof rows (`System + Thumb | Domain + Bottleneck | Eval + Stack + Actions`), every preview preserving 16:10 `1440x900` framing.
+* **Verification & Typographic Proof Directories**: Warm Paper / True Charcoal diagrams, Verification Ledger (`verification.seed` preserved), and three-column ruled directories for Active Certifications and Engineering Decisions.
 
 ## Accessibility floor
 
-WCAG 2.2 AA with zero axe violations in both themes at 1440x900, 390x844, and 360x800; no
-horizontal overflow; every touch target at least 44 by 44 px on mobile; visible 2 px focus rings;
-color is never the only signal (status dots sit beside text, chart bars carry text values).
+WCAG 2.2 AA with zero axe violations across Light and Dark modes at 320x728, 390x844, 768x1024, 1440x900, and 1920x1080; zero horizontal overflow; 44x44 px mobile touch targets; visible 2 px `:focus-visible` outlines.

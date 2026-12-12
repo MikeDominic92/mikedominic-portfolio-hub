@@ -23,8 +23,8 @@ const PILL: Record<string, string> = {
   'support-rca': 'Support & SQL',
   solutions: 'Solutions & SSO',
   grc: 'IAM & GRC',
-  'people-ai': 'People AI Ops',
-  gateway: 'LLM Gateway',
+  'people-ai': 'People AI',
+  gateway: 'LLM Reliability',
 };
 const SLUGS = Object.keys(byId);
 
@@ -131,7 +131,7 @@ test.describe('zero-JS first paint', () => {
     for (const k of ['csat_sla', 'zero_edit', 'eval_lab'])
       await expect(page.locator(`[data-claim="baseline.${k}.value"]`)).toBeVisible();
     await expect(page.locator('.hero-ctas a')).toHaveText([
-      'Explore 6 Live Systems', 'KOPAI Consulting \u2197', 'GitHub Profile', 'Email Michael',
+      'Explore 6 Live Systems', 'KOPAI Consulting \u2197',
     ]);
     await expect(page.locator('.topnav a')).toHaveText(['Systems', 'Verification', 'Background', 'KOPAI \u2197']);
     await checkConsultingLink(page, '.hero-ctas');
@@ -155,6 +155,9 @@ test.describe('zero-JS first paint', () => {
     await diagram.scrollIntoViewIfNeeded();
     await expect(diagram).toBeVisible();
     expect(await diagram.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBe(2400);
+    await expect(page.locator('#overview')).not.toContainText(/20261207|synthetic data/i);
+    await expect(page.locator('#systems .section-head')).not.toContainText(/20261207|synthetic data/i);
+    await expect(page.locator('#verification [data-claim="verification.seed"]')).toHaveText('20261207');
     await expect(page.locator('#verification table tbody tr')).toHaveCount(6);
     await expect(page.locator('#credentials [data-claim^="certifications."][data-claim$=".name"]')).toHaveCount(10);
     await expect(page.locator('#decisions .decisions > li')).toHaveCount(3);
@@ -467,7 +470,7 @@ test.describe('visual, layout, and accessibility matrix', () => {
     await expect(page.locator('#theme-btn')).toHaveText('Light Mode');
     await expect(page.locator('img.diagram-dark')).toBeVisible();
     await expect(page.locator('img.diagram-light')).toBeHidden();
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe('rgb(8, 12, 20)');
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe('rgb(11, 11, 12)');
     // The header background switches immediately while link colors are still changing.
     await page.waitForFunction(() => !document.getAnimations().some((animation) => animation.playState === 'running'));
     const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
@@ -477,7 +480,7 @@ test.describe('visual, layout, and accessibility matrix', () => {
     await page.locator('#theme-btn').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await expect(page.locator('img.diagram-light')).toBeVisible();
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe('rgb(246, 248, 252)');
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe('rgb(250, 249, 246)');
     expect(problems).toEqual([]);
     record('theme', 'manual_toggle', { dark_axe_violations: axe.violations.length, overrides_os: true });
     await ctx.close();
@@ -678,7 +681,7 @@ test.describe('build budget', () => {
     expect(jsGzipBytes).toBeLessThan(3072);
     expect(banned).toEqual([]);
     // Palette and type discipline: no generic purple accents, no CDN fonts, no off-system families.
-    const offBrand = ['#6366f1', '#7c3aed', '#8b5cf6', '#7c5cff', 'fonts.googleapis', 'fonts.gstatic', 'fraunces', 'playfair', '"inter"'].filter((b) =>
+    const offBrand = ['#6366f1', '#7c3aed', '#8b5cf6', '#7c5cff', '#080c14', '#0f1624', '#60a5fa', '#f6f8fc', 'fonts.googleapis', 'fonts.gstatic', 'fraunces', 'playfair', '"inter"'].filter((b) =>
       text.includes(b),
     );
     expect(offBrand).toEqual([]);
@@ -697,5 +700,27 @@ test.describe('build budget', () => {
       off_brand_strings: offBrand.length,
       pngs,
     });
+  });
+
+  test('Grid and Rows view switcher transforms showcase layout cleanly with zero overflow', async ({ page }) => {
+    const problems = guard(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const gridCols = await page.$eval('#project-list', (el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+    expect(gridCols).toBe(3);
+    await page.locator('#view-rows').click();
+    await expect(page.locator('#view-rows')).toBeChecked();
+    const rowCols = await page.$eval('#project-list', (el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+    expect(rowCols).toBe(1);
+    const o = await overflow(page);
+    expect(o.scrollWidth).toBeLessThanOrEqual(o.innerWidth);
+    const firstShotRatio = await page.$eval('#project-list .shot', (el) => {
+      const r = el.getBoundingClientRect();
+      return Math.round((r.width / r.height) * 100) / 100;
+    });
+    expect(firstShotRatio).toBeCloseTo(1.6, 1);
+    await page.locator('#systems').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: 'qa-artifacts/1440x900-rows-light.png' });
+    expect(problems).toEqual([]);
   });
 });

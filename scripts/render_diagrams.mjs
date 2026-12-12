@@ -21,8 +21,8 @@ const H = 640;
 const SCALE = 2;
 
 const PALETTES = {
-  light: { bg: '#FFFFFF', band: '#F7F8FA', ink: '#051C2C', muted: '#4A5B68', rule: '#D8E0E8', accent: '#1B45B8' },
-  dark: { bg: '#08111A', band: '#0F1B28', ink: '#ECF2F8', muted: '#99ACC0', rule: '#223447', accent: '#78A6FF' },
+  light: { bg: '#FAF9F6', band: '#F2EFE9', ink: '#141413', muted: '#57554F', rule: '#E5E1D8', accent: '#1B45B8' },
+  dark: { bg: '#0B0B0C', band: '#141416', ink: '#F4F3EF', muted: '#A3A29C', rule: '#2A2A2E', accent: '#3B82F6' },
 };
 
 const font = (pkg, file) =>
@@ -297,7 +297,9 @@ async function audit(page) {
 
 const targets = [
   { variant: 'hub', dir: join(ROOT, 'docs'), base: 'arch', copies: [join(ROOT, 'public', 'diagrams'), 'systems'] },
-  ...(existsSync(PROFILE_REPO) ? [{ variant: 'profile', dir: join(PROFILE_REPO, 'docs'), base: 'systems' }] : []),
+  ...(process.argv.includes('--include-profile') && existsSync(PROFILE_REPO)
+    ? [{ variant: 'profile', dir: join(PROFILE_REPO, 'docs'), base: 'systems' }]
+    : []),
 ];
 
 const browser = await chromium.launch();
