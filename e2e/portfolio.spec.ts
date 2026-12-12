@@ -162,9 +162,13 @@ test.describe('zero-JS first paint', () => {
     // Controls that need JavaScript stay out of the zero-JS page instead of rendering dead buttons.
     await expect(page.locator('#theme-btn')).toBeHidden();
     await expect(page.locator('#system-filter')).toBeHidden();
+    for (const reel of await page.locator('.shot-reel').all()) {
+      await expect(reel).toBeHidden();
+    }
     const o = await overflow(page);
     expect(o.scrollWidth).toBeLessThanOrEqual(o.innerWidth);
     await diagram.evaluate((i: HTMLImageElement) => i.decode());
+    await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' }));
     await page.screenshot({ path: 'qa-artifacts/1440x900-nojs-full.png', fullPage: true });
     expect(problems).toEqual([]);
     record('zero_js', 'first_paint', { titles: DEFAULT_ORDER.length, data_claim_parity: 'pass', overflow: o });
@@ -421,6 +425,11 @@ test.describe('visual, layout, and accessibility matrix', () => {
         await page.screenshot({ path: `qa-artifacts/${vp.name}-${scheme}.png` });
         if (!vp.mobile || scheme === 'light')
           await page.screenshot({ path: `qa-artifacts/${vp.name}-${scheme}-full.png`, fullPage: true });
+        if (vp.name === '1440x900') {
+          await page.locator('#state-btn').click();
+          await expect(page.locator('#state-popover')).toBeVisible();
+          await page.screenshot({ path: `qa-artifacts/1440x900-popover-${scheme}.png`, animations: 'disabled' });
+        }
 
         expect(problems).toEqual([]);
         record('matrix', `${vp.name}-${scheme}`, {

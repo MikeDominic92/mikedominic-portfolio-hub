@@ -73,7 +73,7 @@ Rejected alternatives:
 Failure modes found and fixed while building it:
 
 * **`<picture>` ignored the manual theme toggle.** `prefers-color-scheme` inside `<source media>` follows the OS only, so a reader who chose Dark Mode on a light OS saw a white diagram on a dark page. The page now ships both images and switches them with the same CSS selectors that switch the color tokens.
-* **JavaScript budget breach.** The first build emitted 3,765 bytes because the preset alias table lived in the script. Moving lens priorities and aliases into `data-order` and `data-alias` attributes on the lens links cut it to under 3,000 bytes and made the table checkable by the Python parity test.
+* **JavaScript budget breach.** The first build emitted 3,765 bytes because the preset alias table lived in the script. Moving lens priorities and aliases into `data-order` and `data-alias` attributes on the lens links cut it below the 3,072 byte gzipped JS budget and made the table checkable by the Python parity test.
 * **Blank diagrams in full-page QA screenshots.** `decoding="async"` let Chromium capture the frame before the PNG was decoded, so screenshots showed an empty hairline box while the DOM reported a loaded image. The Playwright suite now awaits `img.decode()` before every capture.
 * **iOS Safari zooms into small inputs.** A 15px filter field triggered auto-zoom on focus. The input is pinned at 16px.
 * **Storage honesty.** Safari can evict script-written storage after seven days without a visit. The footer says preferences persist "until reset" in this browser profile rather than promising permanence, and blocked storage degrades to tab-only state with a visible notice.

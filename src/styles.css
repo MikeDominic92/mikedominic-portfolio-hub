@@ -523,7 +523,7 @@ h1 {
 
 .proof-title {
   font: 700 1.0625rem/1.3 var(--sans);
-  letter-spacing: -0.005em;
+  letter-spacing: 0;
 }
 
 .proof-src {
@@ -757,7 +757,7 @@ h2 {
   border-radius: 8px;
   background: var(--sunken);
   color: var(--ink);
-  font: 500 0.9375rem/1.2 var(--sans);
+  font: 500 1rem/1.2 var(--sans);
   transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease), background-color var(--fast) var(--ease);
 }
 
@@ -1101,25 +1101,30 @@ h2 {
   border-radius: var(--r-frame);
 }
 
-.diagram-dark {
+.diagram-dark,
+#theme-btn .icon-sun {
   display: none;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .diagram-light {
+  :root:not([data-theme="light"]) .diagram-light,
+  :root:not([data-theme="light"]) #theme-btn .icon-moon {
     display: none;
   }
 
-  :root:not([data-theme="light"]) .diagram-dark {
+  :root:not([data-theme="light"]) .diagram-dark,
+  :root:not([data-theme="light"]) #theme-btn .icon-sun {
     display: block;
   }
 }
 
-:root[data-theme="dark"] .diagram-light {
+:root[data-theme="dark"] .diagram-light,
+:root[data-theme="dark"] #theme-btn .icon-moon {
   display: none;
 }
 
-:root[data-theme="dark"] .diagram-dark {
+:root[data-theme="dark"] .diagram-dark,
+:root[data-theme="dark"] #theme-btn .icon-sun {
   display: block;
 }
 
@@ -1136,6 +1141,7 @@ h2 {
 .card-title {
   margin-bottom: 8px;
   font: 700 1.0625rem/1.3 var(--sans);
+  letter-spacing: 0;
 }
 
 .ledger {
