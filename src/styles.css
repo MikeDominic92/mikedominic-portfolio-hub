@@ -159,7 +159,8 @@ a {
   border: 0;
 }
 
-.nowrap {
+.nowrap,
+.nw {
   white-space: nowrap;
 }
 

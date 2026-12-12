@@ -308,6 +308,14 @@ test.describe('visual, layout, and accessibility matrix', () => {
         const o = await overflow(page);
         expect(o.scrollWidth, 'horizontal overflow').toBeLessThanOrEqual(o.innerWidth);
         expect(await orphanDots(page), 'line opens with an orphan middle dot').toEqual([]);
+        const figureLines = await page.$$eval('.figure .nw', (els) => {
+          const range = document.createRange();
+          return els.map((el) => {
+            range.selectNodeContents(el);
+            return range.getClientRects().length;
+          });
+        });
+        expect(figureLines, '99% CSAT, 100% SLA and zero-edit each occupy one line').toEqual([1, 1, 1]);
         const cmd = await commandLines(page);
         expect(cmd.rendered, 'Reproduce commands broke mid-token').toBe(cmd.lines);
 

@@ -82,11 +82,13 @@ export function createLiquidGlassPopover(
     const w = el.offsetWidth;
     const h = el.offsetHeight;
     const vw = innerWidth;
-    const vh = innerHeight;
+    const maxY = innerHeight - h - p;
+    const y = t.bottom + 8;
+    const above = t.top - h - 8;
     const cx = t.left + t.width / 2;
     const m = al == 'auto' ? (cx > vw * 0.66 ? 'end' : cx < vw * 0.34 ? 'start' : 'center') : al;
     es.left = `${R(max(p, min(vw - w - p, m == 'end' ? t.right - w : m == 'center' ? cx - w / 2 : t.left)))}px`;
-    es.top = `${R(max(p, min(vh - h - p, t.top + h + p > vh && t.bottom - h >= p ? t.bottom - h : t.top)))}px`;
+    es.top = `${R(max(p, min(maxY, y > maxY && above >= p ? above : y)))}px`;
   };
 
   const flip = (a: DOMRect, b: DOMRect, opacity: number): Keyframe => {
