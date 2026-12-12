@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "generated_by": "python3 scripts/verify_claims.py --write",
-  "last_verified": "2026-12-09",
+  "last_verified": "2026-12-12",
   "consulting_url": "https://kopai.netlify.app/",
   "seed": 20261207,
   "eval_checks": {

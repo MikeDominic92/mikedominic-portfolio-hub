@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "last_verified": "2026-12-09",
+  "last_verified": "2026-12-12",
   "identity": {
     "name": "Michael Hoang",
     "location": "Philadelphia, PA (Remote US)",
@@ -146,7 +146,7 @@
       "eval_passed": 50,
       "eval_label": "security evals",
       "proof": "1.00 PII recall · 0.00 unauth writes",
-      "live": "https://guardflow-ops-preview.netlify.app/",
+      "live": "https://guardflow-flagship-26.netlify.app/",
       "code": "https://github.com/MikeDominic92/people-ops-mcp-orchestrator",
       "test": "https://github.com/MikeDominic92/people-ops-mcp-orchestrator#30-second-browser-test",
       "architecture": "https://github.com/MikeDominic92/people-ops-mcp-orchestrator/blob/main/docs/ARCHITECTURE.md",

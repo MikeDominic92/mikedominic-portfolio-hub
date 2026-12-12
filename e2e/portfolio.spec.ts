@@ -158,7 +158,7 @@ test.describe('zero-JS first paint', () => {
     await expect(page.locator('#verification table tbody tr')).toHaveCount(6);
     await expect(page.locator('#credentials [data-claim^="certifications."][data-claim$=".name"]')).toHaveCount(10);
     await expect(page.locator('#decisions .decisions > li')).toHaveCount(3);
-    await expect(page.locator('.colophon')).toContainText('Last verified: 2026-12-09');
+    await expect(page.locator('.colophon')).toContainText('Last verified: 2026-12-12');
     // Controls that need JavaScript stay out of the zero-JS page instead of rendering dead buttons.
     await expect(page.locator('#theme-btn')).toBeHidden();
     await expect(page.locator('#system-filter')).toBeHidden();

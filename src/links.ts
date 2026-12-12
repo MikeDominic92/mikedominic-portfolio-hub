@@ -14,10 +14,10 @@ export type FlagshipSlug =
 export interface FlagshipLinkEntry {
   app: Record<LinkMode, string>;
   landing: Record<LinkMode, string>;
-  landingLabel: '2.5D Tour' | 'Interactive Demo';
+  landingLabel: '2.5D Tour' | 'Interactive Demo' | 'Live Console';
 }
 
-export const LINK_MODE: LinkMode = 'draft';
+export const LINK_MODE: LinkMode = 'prod';
 
 export const KOPAI_CONSULTING_URL = 'https://kopai.netlify.app/';
 
@@ -29,69 +29,69 @@ export const UNIFIED_STUDIO_URLS: Record<LinkMode, string> = {
 export const FLAGSHIP_LINKS: Record<FlagshipSlug, FlagshipLinkEntry> = {
   resolvegraph: {
     app: {
-      draft: 'https://6b1a2d200188a3a29a194f90--resolvegraph-flagship-26.netlify.app/',
+      draft: 'https://6b1db8efd186f0591c157f71--resolvegraph-flagship-26.netlify.app/',
       prod: 'https://resolvegraph-flagship-26.netlify.app/',
     },
     landing: {
-      draft: 'https://6b1a2d35fae94ea7c519463e--resolvegraph-landing-26.netlify.app/',
-      prod: 'https://resolvegraph-landing-26.netlify.app/',
+      draft: 'https://6b1db8efd186f0591c157f71--resolvegraph-flagship-26.netlify.app/console',
+      prod: 'https://resolvegraph-flagship-26.netlify.app/console',
     },
-    landingLabel: 'Interactive Demo',
+    landingLabel: 'Live Console',
   },
   onboardbridge: {
     app: {
-      draft: 'https://6b1a2ae9f625ce50dcfa0100--onboardbridge-flagship-26.netlify.app/',
+      draft: 'https://6b1dbfbce1d47d6edfb79dbd--onboardbridge-flagship-26.netlify.app/',
       prod: 'https://onboardbridge-flagship-26.netlify.app/',
     },
     landing: {
-      draft: 'https://6b1a2d3dd636376a4ec5528a--onboardbridge-landing-26.netlify.app/',
-      prod: 'https://onboardbridge-landing-26.netlify.app/',
+      draft: 'https://6b1dbfbce1d47d6edfb79dbd--onboardbridge-flagship-26.netlify.app/console',
+      prod: 'https://onboardbridge-flagship-26.netlify.app/console',
     },
-    landingLabel: 'Interactive Demo',
+    landingLabel: 'Live Console',
   },
   aegisjit: {
     app: {
-      draft: 'https://6b1a2db5797af46b59f9fc36--aegisjit-flagship-26.netlify.app/',
+      draft: 'https://6b1dbbf8cbd216f54e14d912--aegisjit-flagship-26.netlify.app/',
       prod: 'https://aegisjit-flagship-26.netlify.app/',
     },
     landing: {
-      draft: 'https://6b1a2d440bf08aa556f9fb7a--aegisjit-landing-26.netlify.app/',
-      prod: 'https://aegisjit-landing-26.netlify.app/',
+      draft: 'https://6b1dbbf8cbd216f54e14d912--aegisjit-flagship-26.netlify.app/console',
+      prod: 'https://aegisjit-flagship-26.netlify.app/console',
     },
-    landingLabel: 'Interactive Demo',
+    landingLabel: 'Live Console',
   },
   guardflow: {
     app: {
-      draft: 'https://6b1a2ccba7774f35b414ba77--guardflow-ops-preview.netlify.app/',
-      prod: 'https://guardflow-ops-preview.netlify.app/',
+      draft: 'https://6b1dba2daa368515f7e6fde8--guardflow-flagship-26.netlify.app/',
+      prod: 'https://guardflow-flagship-26.netlify.app/',
     },
     landing: {
-      draft: 'https://6b1a2cb561ddef4e9214b47c--guardflow-landing-26.netlify.app/',
-      prod: 'https://guardflow-landing-26.netlify.app/',
+      draft: 'https://6b1dba2daa368515f7e6fde8--guardflow-flagship-26.netlify.app/console',
+      prod: 'https://guardflow-flagship-26.netlify.app/console',
     },
-    landingLabel: '2.5D Tour',
+    landingLabel: 'Live Console',
   },
   vendorauditai: {
     app: {
-      draft: 'https://6b1a2d2889823d66217e4f6b--vendorauditai-flagship-26.netlify.app/',
+      draft: 'https://6b1db45ccebb95d5d76992f3--vendorauditai-flagship-26.netlify.app/',
       prod: 'https://vendorauditai-flagship-26.netlify.app/',
     },
     landing: {
-      draft: 'https://6b1a2cbdba03f4c7d178082b--vendorauditai-landing-26.netlify.app/',
-      prod: 'https://vendorauditai-landing-26.netlify.app/',
+      draft: 'https://6b1db45ccebb95d5d76992f3--vendorauditai-flagship-26.netlify.app/console',
+      prod: 'https://vendorauditai-flagship-26.netlify.app/console',
     },
-    landingLabel: 'Interactive Demo',
+    landingLabel: 'Live Console',
   },
   gatewaypulse: {
     app: {
-      draft: 'https://6b1a2e9a20871651c28592ef--gatewaypulse-eval-observatory.netlify.app/',
+      draft: 'https://6b1dc03343b0cfeb3240e7ae--gatewaypulse-eval-observatory.netlify.app/',
       prod: 'https://gatewaypulse-eval-observatory.netlify.app/',
     },
     landing: {
-      draft: 'https://6b1a2d4c55f6a6d2e8db3374--gatewaypulse-landing-26.netlify.app/',
-      prod: 'https://gatewaypulse-landing-26.netlify.app/',
+      draft: 'https://6b1dc03343b0cfeb3240e7ae--gatewaypulse-eval-observatory.netlify.app/console',
+      prod: 'https://gatewaypulse-eval-observatory.netlify.app/console',
     },
-    landingLabel: 'Interactive Demo',
+    landingLabel: 'Live Console',
   },
 };
 
@@ -109,7 +109,7 @@ export function resolveLinks(mode: LinkMode = LINK_MODE) {
         landingLabel: FLAGSHIP_LINKS[slug].landingLabel,
       },
     ]),
-  ) as Record<FlagshipSlug, { app: string; landing: string; landingLabel: '2.5D Tour' | 'Interactive Demo' }>;
+  ) as Record<FlagshipSlug, { app: string; landing: string; landingLabel: '2.5D Tour' | 'Interactive Demo' | 'Live Console' }>;
   return {
     mode,
     unifiedStudio: UNIFIED_STUDIO_URLS[mode],
