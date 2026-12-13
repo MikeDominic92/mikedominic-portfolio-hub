@@ -118,7 +118,7 @@ test.describe('zero-JS first paint', () => {
   test('static studio showcase renders completely without JavaScript', async ({ page }) => {
     const problems = guard(page);
     await page.goto('/');
-    await expect(page.locator('h1')).toHaveText('AI support that ships without edits, and without leaks.');
+    await expect(page.locator('h1')).toHaveText('AI support that ships without edits or leaks.');
     await expect(page.locator('[data-claim="identity.name"]')).toHaveText(claims.identity.name);
     await expect(page.locator('[data-claim="identity.role"]')).toHaveText(claims.identity.role);
     expect(await visibleTitles(page)).toEqual(SHOWCASE_ORDER);
@@ -151,7 +151,7 @@ test.describe('zero-JS first paint', () => {
     await expect(page.locator('#overview')).not.toContainText(/20261207|synthetic data/i);
     await expect(page.locator('#systems .showcase-head')).not.toContainText(/20261207|synthetic data/i);
     await expect(page.locator('#verification [data-claim="verification.seed"]')).toHaveText('20261207');
-    await expect(page.locator('#verification table tbody tr')).toHaveCount(7);
+    await expect(page.locator('#verification table tbody tr')).toHaveCount(8);
     await expect(page.locator('#credentials [data-claim^="certifications."][data-claim$=".name"]')).toHaveCount(10);
     await expect(page.locator('.colophon')).toContainText('Last verified: 2026-12-12');
     await expect(page.locator('#theme-btn')).toBeHidden();
