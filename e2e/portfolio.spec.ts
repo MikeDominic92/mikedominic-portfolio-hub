@@ -372,12 +372,22 @@ test.describe('visual, layout, and accessibility matrix', () => {
         await page.locator(`img.diagram-${scheme}`).evaluate((i: HTMLImageElement) => i.decode());
         await page.screenshot({ path: `qa-artifacts/${vp.name}-${scheme}.png` });
         if (vp.name === '1440x900') {
-          await page.locator('#systems').scrollIntoViewIfNeeded();
+          await page.evaluate(() => {
+            const band = document.getElementById('band-solutions');
+            if (band) window.scrollTo(0, band.getBoundingClientRect().top + window.scrollY - 88);
+          });
           await page.screenshot({ path: `qa-artifacts/1440x900-showcase-${scheme}.png` });
           await page.evaluate(() => window.scrollTo(0, 0));
         }
         if (!vp.mobile || scheme === 'light')
           await page.screenshot({ path: `qa-artifacts/${vp.name}-${scheme}-full.png`, fullPage: true });
+        if (vp.name === '1440x900') {
+          await page.goto('/?for=grc');
+          await expect(page.locator('#band-security')).toHaveAttribute('data-active-band', 'true');
+          const focusedAxe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
+          const focusedViolations = focusedAxe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+          expect(focusedViolations, 'axe WCAG 2.2 AA when ?for=grc active').toEqual([]);
+        }
 
         expect(problems).toEqual([]);
         record('matrix', `${vp.name}-${scheme}`, {

@@ -54,7 +54,6 @@ const applyLens = (lens: string, scroll = false) => {
   for (const b of bands) {
     const keys = (b.dataset.band || '').split(' ');
     b.dataset.activeBand = lens && keys.includes(lens) ? 'true' : 'false';
-    b.dataset.dimBand = lens && !keys.includes(lens) ? 'true' : 'false';
   }
   if (scroll && lens) {
     const target = bands.find((b) => (b.dataset.band || '').split(' ').includes(lens));

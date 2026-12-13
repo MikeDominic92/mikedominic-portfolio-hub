@@ -21,8 +21,8 @@ const H = 640;
 const SCALE = 2;
 
 const PALETTES = {
-  light: { bg: '#FAF9F6', band: '#F2EFE9', ink: '#141413', muted: '#57554F', rule: '#E5E1D8', accent: '#1B45B8' },
-  dark: { bg: '#0B0B0C', band: '#141416', ink: '#F4F3EF', muted: '#A3A29C', rule: '#2A2A2E', accent: '#3B82F6' },
+  light: { bg: '#F7F5F0', band: '#EFECE4', ink: '#111110', muted: '#4A4843', rule: '#E4E0D6', accent: '#A3371E' },
+  dark: { bg: '#0A0A0B', band: '#1B1A1E', ink: '#F5F3EE', muted: '#A8A59E', rule: '#2A292E', accent: '#EB785B' },
 };
 
 const font = (pkg, file) =>
@@ -111,7 +111,7 @@ function html(variant, p) {
       <div class="mono list">
         ${Object.keys(claims.lenses).map((k) => `<div>?for=${esc(k)}</div>`).join('')}
       </div>
-      <div class="note">Reorders rows. Never edits a metric.</div>
+      <div class="note">Highlights track. Never edits a metric.</div>
     </div>`
     : `
     <div class="box key" style="left:${COL1.x}px; top:${TOP}px; width:${COL1.w}px; height:${BOX1_H}px;">
