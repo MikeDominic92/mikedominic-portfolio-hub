@@ -753,7 +753,7 @@ h1 {
 }
 
 .bsmnt-counter {
-  color: light-dark(#76736C, #7C7A74);
+  color: light-dark(#726F68, #7C7A74);
   font: 700 clamp(1.85rem, 3.6vw, 2.65rem) / 1 var(--sans);
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
@@ -1259,7 +1259,7 @@ h2 {
 @media (min-width: 1024px) {
   #systems:has(#view-rows:checked) .rows-header {
     display: grid;
-    grid-template-columns: 196px minmax(0, 1.35fr) minmax(260px, 0.9fr);
+    grid-template-columns: 196px minmax(0, 1.35fr) minmax(276px, 0.9fr);
     gap: 20px;
     padding: 0 16px 10px;
     border-bottom: 1px solid var(--border-strong);
@@ -1286,14 +1286,29 @@ h2 {
     margin: 0;
   }
 
+  #systems:has(#view-rows:checked) .browser-bar {
+    gap: 6px;
+    padding: 0 8px;
+  }
+
+  #systems:has(#view-rows:checked) .dots {
+    gap: 3px;
+  }
+
+  #systems:has(#view-rows:checked) .dots span {
+    width: 5px;
+    height: 5px;
+  }
+
   #systems:has(#view-rows:checked) .project-body {
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.9fr);
+    grid-template-columns: minmax(0, 1.35fr) minmax(276px, 0.9fr);
     grid-template-areas:
       "meta proof"
       "title chips"
       "domain links"
-      "summary links";
+      "summary links"
+      "rca links";
     gap: 6px 20px;
     padding: 0;
     align-content: start;
@@ -1309,7 +1324,11 @@ h2 {
     line-height: 1.55;
     padding-bottom: 2px;
   }
-  #systems:has(#view-rows:checked) .project-rca { display: none; }
+  #systems:has(#view-rows:checked) .project-rca {
+    grid-area: rca;
+    display: block;
+    margin-top: 2px;
+  }
   #systems:has(#view-rows:checked) .project-proof {
     grid-area: proof;
     margin-top: 0;
@@ -1598,7 +1617,8 @@ h2 {
   align-content: start;
   gap: 10px;
   padding: 22px;
-  border-top: 2px solid var(--accent);
+  overflow: hidden;
+  box-shadow: inset 0 2px 0 var(--accent), 0 1px 2px var(--sh-1), 0 10px 28px -8px var(--sh-2);
 }
 
 .decision-num {
@@ -1692,6 +1712,7 @@ h2 {
   color: var(--muted);
   font-size: 0.875rem;
   line-height: 1.55;
+  text-wrap: pretty;
 }
 
 .colophon-actions {
@@ -1994,6 +2015,15 @@ h2 {
   .repro,
   .ledger-card {
     padding: 16px;
+  }
+
+  .colophon-hatch {
+    padding: 20px 16px;
+  }
+
+  .colophon-cta-title {
+    font-size: clamp(1.1875rem, 4.8vw, 1.75rem);
+    overflow-wrap: anywhere;
   }
 }
 
