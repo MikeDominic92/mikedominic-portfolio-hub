@@ -370,14 +370,15 @@ test.describe('visual, layout, and accessibility matrix', () => {
         expect(violations, 'axe WCAG 2.2 AA').toEqual([]);
 
         await page.locator(`img.diagram-${scheme}`).evaluate((i: HTMLImageElement) => i.decode());
+        await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' }));
         await page.screenshot({ path: `qa-artifacts/${vp.name}-${scheme}.png` });
         if (vp.name === '1440x900') {
           await page.evaluate(() => {
             const band = document.getElementById('band-solutions');
-            if (band) window.scrollTo(0, band.getBoundingClientRect().top + window.scrollY - 88);
+            if (band) window.scrollTo({ top: band.getBoundingClientRect().top + window.scrollY - 88, left: 0, behavior: 'instant' });
           });
           await page.screenshot({ path: `qa-artifacts/1440x900-showcase-${scheme}.png` });
-          await page.evaluate(() => window.scrollTo(0, 0));
+          await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' }));
         }
         if (!vp.mobile || scheme === 'light')
           await page.screenshot({ path: `qa-artifacts/${vp.name}-${scheme}-full.png`, fullPage: true });
