@@ -475,6 +475,7 @@ h1 {
   font: 700 clamp(min(2.5rem, 11vw), 5.75vw, 4.25rem) / 1.03 var(--serif);
   letter-spacing: -0.028em;
   color: var(--ink);
+  text-wrap: balance;
 }
 
 .role-line {
@@ -1140,6 +1141,7 @@ h2 {
 .project-title {
   font: 700 1.3125rem/1.2 var(--serif);
   letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 .project-domain {
@@ -1147,12 +1149,14 @@ h2 {
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.4;
+  text-wrap: pretty;
 }
 
 .project-summary {
   color: var(--muted);
   font-size: 0.875rem;
   line-height: 1.55;
+  text-wrap: pretty;
 }
 
 .project-rca {
@@ -1290,7 +1294,7 @@ h2 {
       "title chips"
       "domain links"
       "summary links";
-    gap: 6px 24px;
+    gap: 6px 20px;
     padding: 0;
     align-content: start;
   }
@@ -1351,23 +1355,44 @@ h2 {
   }
 
   #systems:has(#view-rows:checked) .project {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
     padding: 12px;
-    gap: 10px;
+    gap: 10px 12px;
+    align-items: start;
   }
 
   #systems:has(#view-rows:checked) .browser {
     margin: 0;
-    width: 160px;
+    width: 100%;
+    grid-column: 1;
+    grid-row: 1 / span 3;
   }
 
   #systems:has(#view-rows:checked) .browser-bar {
-    height: 22px;
-    padding: 0 6px;
+    height: 20px;
+    padding: 0 5px;
   }
 
   #systems:has(#view-rows:checked) .project-body {
-    padding: 0;
-    gap: 8px;
+    container-type: normal;
+    display: contents;
+  }
+
+  #systems:has(#view-rows:checked) .project-meta,
+  #systems:has(#view-rows:checked) .project-title,
+  #systems:has(#view-rows:checked) .project-domain {
+    grid-column: 2;
+  }
+
+  #systems:has(#view-rows:checked) .chips,
+  #systems:has(#view-rows:checked) .project-proof,
+  #systems:has(#view-rows:checked) .project-links {
+    grid-column: 1 / -1;
+  }
+
+  #systems:has(#view-rows:checked) .project-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   #systems:has(#view-rows:checked) .project-summary,
@@ -1585,11 +1610,13 @@ h2 {
 .decisions h3 {
   font: 700 1.125rem/1.3 var(--sans);
   letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
 .decisions p {
   color: var(--muted);
   font-size: 0.9375rem;
+  text-wrap: pretty;
 }
 
 .more {
@@ -1992,8 +2019,18 @@ h2 {
     padding-inline: 8px;
   }
 
+  .ledger th,
+  .ledger td {
+    font-size: 0.78rem;
+  }
+
   .ledger tbody th {
     padding-right: 8px;
+  }
+
+  .ledger td {
+    white-space: normal;
+    word-break: break-word;
   }
 }
 
