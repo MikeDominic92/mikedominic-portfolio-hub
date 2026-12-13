@@ -702,7 +702,7 @@ test.describe('build budget', () => {
     });
   });
 
-  test('Grid and Rows view switcher transforms showcase layout cleanly with zero overflow', async ({ page }) => {
+  test('Grid and Rows view switcher transforms showcase layout cleanly across desktop, tablet, and mobile', async ({ page }) => {
     const problems = guard(page);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
@@ -721,6 +721,25 @@ test.describe('build budget', () => {
     expect(firstShotRatio).toBeCloseTo(1.6, 1);
     await page.locator('#systems').scrollIntoViewIfNeeded();
     await page.screenshot({ path: 'qa-artifacts/1440x900-rows-light.png' });
+
+    // Tablet (768x1024): Grid uses 2 columns and Rows switches to compact horizontal 1-col rows.
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.locator('#view-grid').click();
+    expect(await page.$eval('#project-list', (el) => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2);
+    await page.locator('#view-rows').click();
+    expect(await page.$eval('#project-list', (el) => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(1);
+    const tabOverflow = await overflow(page);
+    expect(tabOverflow.scrollWidth).toBeLessThanOrEqual(tabOverflow.innerWidth);
+
+    // Mobile (390x844): Rows condenses cards into compact ledger rows without horizontal overflow.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('#view-grid').click();
+    const gridH = await page.$eval('#p-resolvegraph', (el) => el.getBoundingClientRect().height);
+    await page.locator('#view-rows').click();
+    const rowH = await page.$eval('#p-resolvegraph', (el) => el.getBoundingClientRect().height);
+    expect(rowH).toBeLessThan(gridH - 120);
+    const mobOverflow = await overflow(page);
+    expect(mobOverflow.scrollWidth).toBeLessThanOrEqual(mobOverflow.innerWidth);
     expect(problems).toEqual([]);
   });
 });

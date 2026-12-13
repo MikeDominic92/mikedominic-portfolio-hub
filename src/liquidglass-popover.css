@@ -55,7 +55,7 @@
   --lg-blur: 20px;
   --lg-saturate: 165%;
 
-  --lg-bg: rgba(250, 249, 246, 0.88);
+  --lg-bg: rgba(250, 249, 246, 0.95);
   --lg-bg-solid: #ffffff;
   --lg-ink: #141413;
   --lg-muted: #57554f;
@@ -127,7 +127,7 @@
 :root[data-theme="light"],
 .light,
 [data-lg-theme="light"] {
-  --lg-bg: rgba(250, 249, 246, 0.88);
+  --lg-bg: rgba(250, 249, 246, 0.95);
   --lg-bg-solid: #ffffff;
   --lg-ink: #141413;
   --lg-muted: #57554f;
