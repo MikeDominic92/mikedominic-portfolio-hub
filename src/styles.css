@@ -1349,7 +1349,7 @@ h2 {
     display: grid;
     grid-template-columns: 200px minmax(0, 1fr);
     gap: 16px;
-    align-items: center;
+    align-items: start;
     padding: 12px;
   }
 
@@ -1417,6 +1417,39 @@ h2 {
   #systems:has(#view-rows:checked) .project-summary,
   #systems:has(#view-rows:checked) .project-rca {
     display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  #systems:has(#view-rows:checked) .project {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 8px 12px;
+  }
+
+  #systems:has(#view-rows:checked) .browser {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  #systems:has(#view-rows:checked) .project-meta {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  #systems:has(#view-rows:checked) .test-pill {
+    padding-inline: 8px;
+    white-space: nowrap;
+  }
+
+  #systems:has(#view-rows:checked) .project-title,
+  #systems:has(#view-rows:checked) .project-domain {
+    grid-column: 1 / -1;
+  }
+
+  #systems:has(#view-rows:checked) .project-title {
+    font-size: clamp(1.125rem, 4.5vw, 1.25rem);
+    overflow-wrap: normal;
   }
 }
 
@@ -2061,6 +2094,10 @@ h2 {
   .ledger td {
     white-space: normal;
     word-break: break-word;
+  }
+
+  #systems:has(#view-rows:checked) .project-links {
+    grid-template-columns: 1fr;
   }
 }
 

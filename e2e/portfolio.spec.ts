@@ -732,6 +732,8 @@ test.describe('build budget', () => {
     expect(await page.$eval('#project-list', (el) => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2);
     await page.locator('#view-rows').click();
     expect(await page.$eval('#project-list', (el) => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(1);
+    await page.locator('#p-resolvegraph').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: 'qa-artifacts/768x1024-rows-light.png' });
     const tabOverflow = await overflow(page);
     expect(tabOverflow.scrollWidth).toBeLessThanOrEqual(tabOverflow.innerWidth);
 
@@ -744,6 +746,22 @@ test.describe('build budget', () => {
     expect(rowH).toBeLessThan(gridH - 120);
     const mobOverflow = await overflow(page);
     expect(mobOverflow.scrollWidth).toBeLessThanOrEqual(mobOverflow.innerWidth);
+
+    // Compact Mobile (320x728): Rows titles remain single-line and unbroken with zero horizontal overflow.
+    await page.setViewportSize({ width: 320, height: 728 });
+    await page.locator('#p-resolvegraph').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: 'qa-artifacts/320x728-rows-light.png' });
+    const wrappedTitles = await page.$$eval('#project-list .project-title', (els) =>
+      els
+        .filter((el) => {
+          const lh = parseFloat(getComputedStyle(el).lineHeight);
+          return el.getBoundingClientRect().height > lh * 1.45;
+        })
+        .map((el) => el.textContent?.trim()),
+    );
+    expect(wrappedTitles, 'Rows mode titles at 320px must stay unbroken on one line').toEqual([]);
+    const minOverflow = await overflow(page);
+    expect(minOverflow.scrollWidth).toBeLessThanOrEqual(minOverflow.innerWidth);
     expect(problems).toEqual([]);
   });
 });
