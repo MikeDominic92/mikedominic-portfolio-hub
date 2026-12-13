@@ -719,6 +719,10 @@ test.describe('build budget', () => {
       return Math.round((r.width / r.height) * 100) / 100;
     });
     expect(firstShotRatio).toBeCloseTo(1.6, 1);
+    const clippedSummaries = await page.$$eval('#project-list .project-summary', (els) =>
+      els.filter((el) => el.scrollHeight > el.clientHeight + 2).map((el) => el.textContent?.slice(0, 32)),
+    );
+    expect(clippedSummaries, 'Rows mode must render full descriptions without clipped lines').toEqual([]);
     await page.locator('#systems').scrollIntoViewIfNeeded();
     await page.screenshot({ path: 'qa-artifacts/1440x900-rows-light.png' });
 

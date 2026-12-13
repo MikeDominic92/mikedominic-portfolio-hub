@@ -68,9 +68,13 @@
     <main id="main-content" tabindex="-1">
       <section id="overview" class="hero shell" aria-labelledby="name-title">
         <div class="hero-copy">
+          <svg class="hero-wireframe" viewBox="0 0 640 360" width="640" height="360" aria-hidden="true" focusable="false">
+            <path d="M16 320 L16 64 L220 20 L624 20 M16 180 L624 180 M220 20 L220 340 M420 20 L420 340 M16 320 L220 260 L624 260" fill="none" stroke="currentColor" stroke-width="1"/>
+            <path d="M120 320 L120 42 L320 20 M520 20 L520 340" fill="none" stroke="currentColor" stroke-width="0.6" stroke-dasharray="4 6"/>
+          </svg>
           <div class="hero-meta-row">
             <p class="eyebrow"><span class="dot" aria-hidden="true"></span><span class="locale" data-claim="identity.location">Philadelphia, PA (Remote US)</span></p>
-            <span class="dossier-index" aria-hidden="true">DOSSIER · 06</span>
+            <span class="dossier-index" aria-hidden="true">STUDIO DOSSIER · 06</span>
           </div>
           <h1 id="name-title" data-claim="identity.name">Michael Hoang</h1>
           <p id="role-line" class="role-line" data-claim="identity.role">Support Engineering, Solutions Engineering, and AI Security Operations</p>
@@ -133,12 +137,18 @@
       </section>
 
       <section id="systems" class="section shell" aria-labelledby="systems-title">
-        <div class="section-head dossier-head">
-          <div class="dossier-head-left">
+        <div class="section-head bsmnt-showcase-head">
+          <div class="bsmnt-title-cluster">
             <p class="kicker">01 · Showcase index</p>
-            <h2 id="systems-title">Six live systems, one verification contract</h2>
+            <div class="bsmnt-title-row">
+              <h2 id="systems-title">Six live systems, one verification contract</h2>
+              <span class="bsmnt-counter" aria-hidden="true">06</span>
+            </div>
           </div>
-          <p class="section-lead">Each system runs directly in the browser, ships a deterministic eval suite, and opens a 30 second test without a login.</p>
+          <div class="bsmnt-disciplines">
+            <p class="bsmnt-label" aria-hidden="true">Domains</p>
+            <p class="section-lead">Each system runs directly in the browser, ships a deterministic eval suite, and opens a 30 second test without a login.</p>
+          </div>
         </div>
 
         <div class="toolbar">
@@ -364,50 +374,43 @@ cd mikedominic-portfolio-hub &amp;&amp; make verify</code></pre>
       <section id="credentials" class="section shell" aria-labelledby="credentials-title">
         <div class="section-head dossier-head">
           <div class="dossier-head-left">
-            <p class="kicker">03 · Background</p>
+            <p class="kicker">03 · Capabilities &amp; background</p>
             <h2 id="credentials-title">Active certifications</h2>
           </div>
           <p class="section-lead"><span data-claim="baseline.certifications.value">10 active certifications</span> across <span data-claim="baseline.certifications.context">Cloud, IAM, and Security</span>.</p>
         </div>
-        <div class="directory-table-head" aria-hidden="true">
-          <span>Domain</span>
-          <span>Credentials</span>
-          <span>Scope</span>
-        </div>
         <div class="directory">
           <div class="directory-row card">
             <h3 class="directory-key" data-claim="certification_groups.architecture">Security Architecture and Cloud</h3>
+            <span class="directory-scope">4 Active · Cloud &amp; Arch</span>
             <ul class="directory-list">
               <li data-claim="certifications.0.name">Microsoft Cybersecurity Architect Expert (SC-100)</li>
               <li data-claim="certifications.2.name">Microsoft Azure Security Engineer (AZ-500)</li>
               <li data-claim="certifications.3.name">AWS Certified Security Specialty</li>
               <li data-claim="certifications.4.name">Google Cloud Professional Cloud Security Engineer</li>
             </ul>
-            <span class="directory-scope">4 Active · Cloud &amp; Arch</span>
           </div>
           <div class="directory-row card">
             <h3 class="directory-key" data-claim="certification_groups.identity">Identity and Privileged Access</h3>
+            <span class="directory-scope">4 Active · IAM &amp; PAM</span>
             <ul class="directory-list">
               <li data-claim="certifications.1.name">Microsoft Identity and Access Administrator (SC-300)</li>
               <li data-claim="certifications.5.name">CyberArk Defender PAM</li>
               <li data-claim="certifications.6.name">Okta Certified Professional</li>
               <li data-claim="certifications.7.name">SailPoint IdentityIQ</li>
             </ul>
-            <span class="directory-scope">4 Active · IAM &amp; PAM</span>
           </div>
           <div class="directory-row card">
             <h3 class="directory-key" data-claim="certification_groups.foundations">Security and Network Foundations</h3>
-            <div class="directory-stack">
-              <ul class="directory-list">
-                <li data-claim="certifications.8.name">CompTIA Security+</li>
-                <li data-claim="certifications.9.name">Cisco CCNA</li>
-              </ul>
-              <h3 class="directory-key directory-key-sub">Education</h3>
-              <ul class="directory-list">
-                <li data-claim="education">Western Governors University (WGU): B.S. in Cybersecurity and Information Assurance (In Progress)</li>
-              </ul>
-            </div>
             <span class="directory-scope">2 Active + B.S.</span>
+            <ul class="directory-list">
+              <li data-claim="certifications.8.name">CompTIA Security+</li>
+              <li data-claim="certifications.9.name">Cisco CCNA</li>
+            </ul>
+            <h3 class="directory-key directory-key-sub">Education</h3>
+            <ul class="directory-list">
+              <li data-claim="education">Western Governors University (WGU): B.S. in Cybersecurity and Information Assurance (In Progress)</li>
+            </ul>
           </div>
         </div>
       </section>
@@ -442,13 +445,33 @@ cd mikedominic-portfolio-hub &amp;&amp; make verify</code></pre>
     </main>
 
     <footer class="colophon">
+      <div class="shell colophon-hatch">
+        <p class="colophon-cta-kicker">Contact</p>
+        <p class="colophon-cta-title">Resolve production bottlenecks before deployment.<br><a href="mailto:MDCheung92@gmail.com">MDCheung92@gmail.com</a></p>
+      </div>
+      <div class="shell">
+        <p class="footer-monolith" aria-hidden="true">HOANG.26</p>
+      </div>
       <div class="shell colophon-inner">
-        <p>Static build with optional progressive enhancement. Runs locally in your browser with zero external network requests (CSP connect-src 'self'). Preferences persist in this browser profile until reset. Last verified: <time datetime="2026-12-12" data-claim="last_verified">2026-12-12</time>.</p>
-        <p class="colophon-actions">
-          <a class="btn btn-secondary" href="https://kopai.netlify.app/" data-kopai-link="true">KOPAI Consulting <span aria-hidden="true">↗</span></a>
-          <button type="button" class="btn btn-secondary" id="reset-demo-btn" data-act="reset" data-js hidden>Reset Demo</button>
-          <button type="button" class="btn btn-secondary" data-act="export" data-js hidden>Export State</button>
-        </p>
+        <div class="colophon-prov">
+          <p class="colophon-copy">Static build with optional progressive enhancement. Runs locally in your browser with zero external network requests (CSP connect-src 'self'). Preferences persist in this browser profile until reset. Last verified: <time datetime="2026-12-12" data-claim="last_verified">2026-12-12</time>.</p>
+          <p class="colophon-actions">
+            <button type="button" class="btn btn-secondary" id="reset-demo-btn" data-act="reset" data-js hidden>Reset Demo</button>
+            <button type="button" class="btn btn-secondary" data-act="export" data-js hidden>Export State</button>
+          </p>
+        </div>
+        <nav class="colophon-stack" aria-label="Footer navigation">
+          <a href="#overview">Home</a>
+          <a href="#systems">Showcase <sup aria-hidden="true">(06)</sup></a>
+          <a href="#verification">Verification</a>
+          <a href="#credentials">Capabilities <sup aria-hidden="true">(10)</sup></a>
+          <a href="#decisions">Decisions</a>
+          <a href="https://kopai.netlify.app/" data-kopai-link="true">KOPAI Consulting <span aria-hidden="true">↗</span></a>
+        </nav>
+        <div class="colophon-meta">
+          <p class="colophon-links"><a href="https://github.com/MikeDominic92">GitHub</a><a href="mailto:MDCheung92@gmail.com">Email</a></p>
+          <p class="colophon-copyright">© Michael Hoang 2026. All checks verified cleanly.</p>
+        </div>
       </div>
     </footer>
   </body>
