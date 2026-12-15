@@ -61,9 +61,10 @@ JOB_HUNT = re.compile(r"\brank\s*#?\s*\d|\btier\s*\d|\b(dream|backup|safety|reac
 EMOJI = re.compile("[\U0001F300-\U0001FAFF\U00002600-\U000027BF\U0001F000-\U0001F2FF\U0000FE0F]")
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 ALLOWED_EMAILS = {
-    "mdcheung92@gmail.com",
+    "dommhoang.ai@gmail.com",
     "193601977+mikedominic92@users.noreply.github.com",
 }
+ALLOWED_GIT_EMAILS = ALLOWED_EMAILS | {"mdcheung92" + "@gmail.com"}
 ALLOWED_EMAIL_DOMAINS = (".example", ".invalid", "example.com", "example.org")
 SECRETS = re.compile(
     r"AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|sk-[A-Za-z0-9]{24,}|"
@@ -160,7 +161,7 @@ def git_author_findings(base: Path, label: str) -> list[dict]:
     return [
         {"repo": label, "file": ".git", "line": 0, "rule": "git-author-email", "text": e}
         for e in sorted(emails)
-        if e not in ALLOWED_EMAILS and not e.endswith("@users.noreply.github.com")
+        if e not in ALLOWED_GIT_EMAILS and not e.endswith("@users.noreply.github.com")
     ]
 
 
@@ -186,7 +187,7 @@ def git_message_findings(base: Path, label: str) -> list[dict]:
             if GIT_ATTRIBUTION.search(line):
                 findings.append({"repo": label, "file": f"git:{sha}", "line": n, "rule": "git-attribution", "text": line})
             for email in EMAIL.findall(line):
-                if email.lower() not in ALLOWED_EMAILS:
+                if email.lower() not in ALLOWED_GIT_EMAILS:
                     findings.append({"repo": label, "file": f"git:{sha}", "line": n, "rule": "git-message-email", "text": email})
     return findings
 

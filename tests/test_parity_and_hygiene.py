@@ -36,7 +36,7 @@ def test_claims_are_internally_consistent(claims):
     assert sum(f["eval_passed"] for f in claims["flagships"].values()) == 296
     assert [f["eval"] for f in claims["flagships"].values()] == ["56/56", "50/50", "60/60", "50/50", "30/30", "50/50"]
     assert claims["verification"]["seed"] == "20261207"
-    assert claims["identity"]["email"] == "MDCheung92@gmail.com"
+    assert claims["identity"]["email"] == "dommhoang.ai@gmail.com"
     assert claims["consulting"]["url"] == "https://kopai.netlify.app/"
     assert claims["consulting"]["label"] == "KOPAI Consulting"
 

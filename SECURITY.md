@@ -25,4 +25,4 @@ The policy has no `'unsafe-inline'` and no `'unsafe-eval'`. The build emits zero
 
 ## Reporting a vulnerability
 
-Email [MDCheung92@gmail.com](mailto:MDCheung92@gmail.com) with a description and reproduction steps. Please do not open a public issue for a suspected vulnerability. Expect an acknowledgement within three business days.
+Email [dommhoang.ai@gmail.com](mailto:dommhoang.ai@gmail.com) with a description and reproduction steps. Please do not open a public issue for a suspected vulnerability. Expect an acknowledgement within three business days.

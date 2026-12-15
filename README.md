@@ -93,4 +93,4 @@ The full log, including the theme flash tradeoff that strict `script-src 'self'`
 | `e2e/portfolio.spec.ts` | Zero-JS paint, lenses, nine viewports in light and dark modes, axe, fuzz, persistence |
 | `docs/TARGETS.md` | Neutral competency to lens mapping for `?for=` and `?profile=` |
 
-Contact: [MDCheung92@gmail.com](mailto:MDCheung92@gmail.com) · [GitHub](https://github.com/MikeDominic92) · MIT License
+Contact: [dommhoang.ai@gmail.com](mailto:dommhoang.ai@gmail.com) · [GitHub](https://github.com/MikeDominic92) · MIT License

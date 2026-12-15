@@ -130,7 +130,7 @@ test.describe('zero-JS first paint', () => {
     await expect(page.locator('.topbar a[data-kopai-link]')).toHaveCount(0);
     await checkConsultingLink(page, '.colophon');
     await expect(page.locator('a[href="https://github.com/MikeDominic92"]').first()).toBeVisible();
-    await expect(page.locator('a[href="mailto:MDCheung92@gmail.com"]').first()).toBeVisible();
+    await expect(page.locator('a[href="mailto:dommhoang.ai@gmail.com"]').first()).toBeVisible();
 
     const resolvedLinks = resolveLinks();
     expect(resolvedLinks.kopaiConsulting).toBe(claims.consulting.url);
